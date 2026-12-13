@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "WalkWith 同行",
+    "slug": "walkwith",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "jsEngine": "hermes",
+    "splash": {
+      "backgroundColor": "#16211D",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.walkwith.app",
+      "usesCleartextTraffic": true,
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

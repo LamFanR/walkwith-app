@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16211D">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="同行 WalkWith — 長者中醫出行與陪診離線互動示範">
+  <title>同行 WalkWith · 手機離線示範</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #16211D;
+      --ink-2: #232C27;
+      --muted: #4E564C;
+      --paper: #EDEAE1;
+      --paper-deep: #E3DED2;
+      --card: #FAF8F2;
+      --white: #FFFDF9;
+      --red: #A33427;
+      --red-dark: #7B2419;
+      --red-wash: #F7E8E3;
+      --green: #2B6047;
+      --green-dark: #1D4733;
+      --green-wash: #E2E9DF;
+      --sage: #DDE2D7;
+      --sage-dark: #94A28D;
+      --gold: #895A0B;
+      --gold-wash: #F8EFD9;
+      --gold-line: #D4B974;
+      --line: #D9D4C8;
+      --shadow: 0 2px 0 rgba(22,33,29,.12);
+      --serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", "MingLiU", serif;
+      --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+      --page-gutter: 20px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      font-family: var(--sans);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-width: 320px; min-height: 100%; background: #d7d4cb; }
+    body { min-width: 320px; min-height: 100vh; min-height: 100dvh; margin: 0; color: var(--ink-2); background: #d7d4cb; }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #356f52; outline-offset: 3px; }
+    .device {
+      position: relative; display: flex; flex-direction: column; width: min(100%, 520px); min-height: 100vh; min-height: 100dvh;
+      margin-inline: auto; overflow: clip; background: var(--paper); box-shadow: 0 0 48px rgba(22,33,29,.12);
+    }
+    .app-header { position: relative; z-index: 1; flex: 0 0 auto; min-height: 164px; overflow: hidden; padding: calc(var(--safe-top) + 15px) var(--page-gutter) 23px; color: var(--white); background: var(--ink); }
+    .app-header::after { position: absolute; right: -14px; bottom: -96px; z-index: -1; color: rgba(255,255,255,.055); content: attr(data-watermark); font: 900 250px/.9 var(--serif); pointer-events: none; }
+    .app-header.is-green { background: #1D3C2F; }
+    .app-header.is-plum { background: #2A2036; }
+    .header-top { display: flex; min-height: 34px; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .header-left { display: flex; min-width: 0; align-items: center; gap: 8px; }
+    .back-button, .sound-button, .header-utility { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 6px; border: 0; color: inherit; background: transparent; cursor: pointer; }
+    .back-button { padding: 3px 4px; font-size: 15px; font-weight: 650; white-space: nowrap; }
+    .back-button svg { width: 18px; height: 18px; }
+    .sound-button { width: 42px; min-width: 42px; }
+    .sound-button svg { width: 23px; height: 23px; }
+    .header-badge { display: inline-flex; min-height: 27px; align-items: center; padding: 3px 10px; color: #fff; background: var(--green); font-size: 13px; font-weight: 700; }
+    .header-badge.is-red { background: var(--red); }
+    .app-title { position: relative; max-width: 100%; margin: 0; color: #fff; font: 900 32px/1.26 var(--serif); letter-spacing: .01em; overflow-wrap: anywhere; }
+    .app-title.big { font-size: 37px; line-height: 1.24; }
+    .app-subtitle { max-width: 42ch; margin: 6px 0 0; color: #C5CEC8; font-size: 15px; line-height: 1.55; }
+    .app-subtitle.big { font-size: 18px; }
+    .page-content { display: flex; flex: 1 1 auto; flex-direction: column; gap: 15px; padding: 18px var(--page-gutter) 30px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    .page-content.has-tabs { padding-bottom: max(22px, var(--safe-bottom)); }
+    .page-content > * { min-width: 0; }
+    .section-heading { display: flex; min-height: 29px; align-items: center; gap: 8px; margin: 5px 0 -3px; color: var(--ink); font: 800 20px/1.35 var(--serif); }
+    .section-heading svg { flex: 0 0 auto; }
+    .supporting-copy { margin: -5px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .card { position: relative; min-width: 0; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
+    .card.flat { box-shadow: none; }
+    .card-pad { padding: 17px; }
+    .card-title { margin: 0; color: var(--ink); font: 800 20px/1.4 var(--serif); }
+    .body-copy { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+    .muted { color: var(--muted); }
+    .small-copy { color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .eyebrow { color: var(--green); font-size: 14px; font-weight: 750; line-height: 1.45; }
+    .money { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 780; white-space: nowrap; }
+    .money-accent { color: var(--red); font-variant-numeric: tabular-nums; font-weight: 850; white-space: nowrap; }
+    .button {
+      position: relative; display: inline-flex; width: 100%; min-height: 58px; align-items: center; justify-content: center; gap: 11px;
+      border: 0; border-bottom: 7px solid var(--red-dark); padding: 13px 15px 15px; color: #fff; background: var(--red);
+      font-size: 18px; font-weight: 750; line-height: 1.35; text-align: center; text-decoration: none; cursor: pointer;
+      touch-action: manipulation; transition: transform 110ms ease, filter 110ms ease, opacity 110ms ease;
+    }
+    .button svg { flex: 0 0 auto; width: 23px; height: 23px; }
+    .button:active { transform: translateY(5px); border-bottom-width: 2px; filter: brightness(.97); }
+    .button:disabled { opacity: .56; cursor: not-allowed; }
+    .button.large { min-height: 92px; border-bottom-width: 8px; padding: 17px 18px 20px; font-size: 20px; }
+    .button.large:active { border-bottom-width: 2px; }
+    .button.green { border-color: var(--green-dark); color: #fff; background: var(--green); }
+    .button.secondary { border-color: var(--sage-dark); color: var(--ink); background: var(--sage); }
+    .button.ghost { border: 1px solid var(--line); border-bottom: 6px solid var(--line); color: var(--ink); background: var(--card); }
+    .button.danger-ghost { border: 1px solid #D8A59B; border-bottom: 6px solid #BD8379; color: var(--red-dark); background: var(--red-wash); }
+    .button.small { min-height: 48px; border-bottom-width: 5px; padding: 10px 12px 12px; font-size: 16px; }
+    .button.small svg { width: 20px; height: 20px; }
+    .button-row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .button-row .button { min-height: 62px; font-size: 15px; }
+    .button-stack { display: grid; gap: 10px; }
+    .home-appointment { display: flex; min-height: 78px; align-items: center; gap: 13px; border: 1px solid var(--gold-line); padding: 13px 15px; color: var(--gold); background: var(--gold-wash); text-align: left; cursor: pointer; }
+    .home-appointment svg { flex: 0 0 auto; width: 27px; height: 27px; }
+    .home-appointment .copy { flex: 1; min-width: 0; }
+    .home-appointment strong { display: block; font-size: 16px; line-height: 1.5; }
+    .home-appointment span { display: block; font-size: 14px; line-height: 1.45; }
+    .voice-button { display: flex; min-height: 88px; align-items: center; justify-content: flex-start; gap: 15px; padding-inline: 18px; text-align: left; }
+    .voice-button .voice-disc { display: grid; width: 52px; height: 52px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.16); }
+    .voice-button .voice-disc svg { width: 29px; height: 29px; }
+    .voice-button .copy { display: grid; min-width: 0; gap: 3px; }
+    .voice-button strong { font: 850 21px/1.35 var(--serif); }
+    .voice-button small { color: #F4E5E1; font-size: 14px; line-height: 1.45; }
+    .home-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .home-tile { display: flex; min-height: 151px; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; border: 1px solid var(--line); border-bottom: 4px solid var(--line); padding: 15px; background: var(--card); text-align: left; cursor: pointer; }
+    .home-tile.green { border-color: var(--green); border-bottom-color: var(--green-dark); color: #fff; background: var(--green); }
+    .home-tile .tile-icon { display: grid; width: 46px; height: 46px; place-items: center; color: var(--red); background: var(--red-wash); }
+    .home-tile.green .tile-icon { color: #fff; background: rgba(255,255,255,.16); }
+    .home-tile .tile-copy { display: grid; gap: 2px; }
+    .home-tile strong { font: 850 19px/1.35 var(--serif); }
+    .home-tile small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .home-tile.green small { color: #E0EAE2; }
+    .nav-card { display: flex; min-height: 82px; align-items: center; gap: 12px; border: 1px solid var(--line); border-bottom: 3px solid var(--line); padding: 11px 12px; background: var(--card); text-align: left; cursor: pointer; }
+    .nav-card .nav-icon { display: grid; width: 43px; height: 43px; flex: 0 0 auto; place-items: center; color: var(--green); background: var(--green-wash); }
+    .nav-card .nav-icon.red { color: var(--red); background: var(--red-wash); }
+    .nav-card .nav-copy { flex: 1; min-width: 0; }
+    .nav-card strong { display: block; color: var(--ink); font: 800 17px/1.4 var(--serif); }
+    .nav-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .nav-card .chevron { color: var(--muted); }
+    .offline-note { display: flex; align-items: flex-start; gap: 9px; padding: 2px 2px 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .offline-note svg { flex: 0 0 auto; margin-top: 1px; color: var(--green); }
+    .tabbar { position: relative; z-index: 3; display: grid; flex: 0 0 auto; grid-template-columns: repeat(5,minmax(0,1fr)); align-items: end; border-top: 1px solid var(--line); padding: 8px 7px calc(max(8px, var(--safe-bottom))); background: var(--card); }
+    .tab { display: grid; min-height: 55px; align-content: end; justify-items: center; gap: 2px; border: 0; padding: 0 2px; color: var(--muted); background: transparent; cursor: pointer; }
+    .tab-icon { display: grid; width: 42px; height: 31px; place-items: center; color: var(--ink-2); }
+    .tab.selected .tab-icon { color: var(--red); background: var(--red-wash); }
+    .tab.green .tab-icon { color: var(--green); background: var(--green-wash); }
+    .tab-label { font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+    .tab.selected .tab-label { color: var(--red); font-weight: 800; }
+    .tab.green .tab-label { color: var(--green); }
+    .tab.center { z-index: 1; margin-top: -26px; }
+    .tab.center .tab-icon { width: 57px; height: 57px; border: 4px solid var(--card); border-radius: 50%; color: #fff; background: var(--red); box-shadow: 0 0 0 1px var(--line); }
+    .tab.family .tab-icon { background: transparent; }
+    .tab.center.family .tab-icon { border-radius: 50%; background: var(--green); }
+    .tab.center.family.selected .tab-icon { box-shadow: 0 0 0 2px var(--green); }
+    .tab.center .tab-label { margin-top: -1px; color: var(--red); font-weight: 800; }
+    .tab.center.family .tab-label { color: var(--green); }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; border: 1px solid var(--line); border-bottom: 4px solid var(--sage-dark); padding: 8px 11px 10px; color: var(--ink); background: var(--card); font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; touch-action: manipulation; }
+    .chip.selected { border-color: var(--ink); border-bottom-color: var(--red); color: #fff; background: var(--ink); }
+    .chip:active { transform: translateY(3px); border-bottom-width: 1px; }
+    .doctor-card { display: grid; gap: 12px; border: 1px solid var(--line); border-bottom: 4px solid var(--sage-dark); padding: 16px; background: var(--card); text-align: left; cursor: pointer; }
+    .doctor-top { display: flex; align-items: flex-start; gap: 12px; }
+    .doctor-symbol { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; color: var(--green); }
+    .doctor-copy { flex: 1; min-width: 0; }
+    .doctor-copy h3 { margin: 0; color: var(--ink); font: 850 19px/1.36 var(--serif); }
+    .doctor-sub { margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .rating { margin-left: auto; color: var(--gold); font-size: 14px; font-weight: 750; white-space: nowrap; }
+    .facts { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .fact { display: grid; grid-template-columns: 23px minmax(0,1fr); align-items: start; gap: 9px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+    .fact svg { margin-top: 2px; color: var(--muted); }
+    .fee-band { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 2px; padding: 11px 12px; color: var(--ink); background: #EAE6DC; font-size: 15px; font-weight: 720; line-height: 1.45; }
+    .doctor-card .fee-band { margin-inline: 0; }
+    .status-inline { display: flex; align-items: center; gap: 7px; color: var(--green); font-size: 14px; font-weight: 700; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+    .option-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 13px 0; }
+    .option-line:last-child { border-bottom: 0; }
+    .option-line strong { display: block; font-size: 15px; line-height: 1.4; }
+    .option-line small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .select-row { display: grid; gap: 8px; }
+    .select-label { color: var(--ink); font-size: 15px; font-weight: 750; }
+    .select-control, .text-control { width: 100%; min-height: 52px; border: 1px solid var(--muted); border-radius: 0; padding: 12px 13px; color: var(--ink); background: var(--card); font-size: 16px; }
+    .text-control::placeholder { color: #62685F; opacity: 1; }
+    textarea.text-control { min-height: 104px; resize: vertical; line-height: 1.6; }
+    .map-card { position: relative; overflow: hidden; border: 1px solid #CAC8BA; background: #E3E4D9; }
+    .route-map { display: block; width: 100%; height: 194px; }
+    .map-label { position: absolute; right: 12px; bottom: 11px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); padding: 6px 9px; color: var(--ink); background: rgba(250,248,242,.96); font-size: 12px; }
+    .driver-panel { display: grid; gap: 6px; border: 1px solid var(--line); padding: 17px; background: var(--card); text-align: center; }
+    .license-plate { width: fit-content; margin: 0 auto; border: 2px solid var(--ink); padding: 6px 17px; color: var(--ink); background: #fff; font: 800 24px/1.3 var(--sans); letter-spacing: .09em; }
+    .timeline { display: grid; gap: 0; padding: 4px 0; }
+    .timeline-step { position: relative; display: grid; grid-template-columns: 29px minmax(0,1fr); gap: 11px; min-height: 53px; }
+    .timeline-step:not(:last-child)::after { position: absolute; top: 21px; bottom: -1px; left: 10px; width: 2px; background: var(--line); content: ""; }
+    .timeline-marker { z-index: 1; display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; color: #fff; background: var(--sage-dark); }
+    .timeline-step.done .timeline-marker { color: #fff; background: var(--green); }
+    .timeline-step.current .timeline-marker { outline: 4px solid var(--red-wash); background: var(--red); }
+    .timeline-copy { padding-top: 1px; }
+    .timeline-copy strong { display: block; font-size: 15px; line-height: 1.4; }
+    .timeline-copy small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .money-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 11px 0; }
+    .money-row:last-child { border: 0; }
+    .money-row .label { color: var(--muted); font-size: 15px; line-height: 1.45; }
+    .money-row.total { margin-top: 5px; border-top: 2px solid var(--ink); border-bottom: 0; padding-top: 15px; }
+    .money-row.total .label, .money-row.total .money { color: var(--ink); font-size: 19px; font-weight: 800; }
+    .notice { border-left: 5px solid var(--green); padding: 12px 14px; color: var(--green-dark); background: var(--green-wash); font-size: 14px; line-height: 1.55; }
+    .notice.warning { border-color: var(--red); color: #74251D; background: var(--red-wash); }
+    .notice.gold { border-color: var(--gold); color: #624209; background: var(--gold-wash); }
+    .stars { color: var(--gold); letter-spacing: .07em; }
+    .field-wrap { display: grid; gap: 7px; }
+    .field-label { color: var(--ink); font-size: 15px; font-weight: 750; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 13px 0; }
+    .toggle-row:last-child { border-bottom: 0; }
+    .toggle-copy strong { display: block; font-size: 15px; line-height: 1.45; }
+    .toggle-copy small { display: block; max-width: 34ch; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .switch { position: relative; width: 51px; height: 30px; flex: 0 0 auto; border: 1px solid #697266; border-radius: 17px; padding: 2px; background: #C3C7BE; cursor: pointer; }
+    .switch::after { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; content: ""; transition: transform .16s ease; }
+    .switch[aria-checked="true"] { border-color: var(--green); background: var(--green); }
+    .switch[aria-checked="true"]::after { transform: translateX(21px); }
+    .avatar { display: grid; width: 54px; height: 54px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); color: var(--green); background: var(--green-wash); font: 850 24px/1 var(--serif); }
+    .profile-row { display: flex; align-items: center; gap: 13px; }
+    .profile-copy { flex: 1; min-width: 0; }
+    .profile-copy strong { display: block; font: 850 20px/1.4 var(--serif); }
+    .profile-copy small { display: block; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .quote { border-left: 4px solid var(--sage-dark); padding: 7px 0 7px 14px; color: var(--ink-2); font: 650 17px/1.65 var(--serif); }
+    .empty-state { display: grid; justify-items: center; gap: 11px; padding: 27px 18px; border: 1px dashed var(--sage-dark); background: rgba(250,248,242,.55); text-align: center; }
+    .empty-state strong { color: var(--ink); font: 800 18px/1.4 var(--serif); }
+    .empty-state p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .service-grid { display: grid; gap: 12px; }
+    .service-choice { display: grid; grid-template-columns: 48px minmax(0,1fr) 24px; align-items: center; gap: 12px; min-height: 94px; border: 1px solid var(--line); border-bottom: 4px solid var(--sage-dark); padding: 13px; background: var(--card); text-align: left; cursor: pointer; }
+    .service-choice .choice-icon { display: grid; width: 44px; height: 44px; place-items: center; color: var(--green); background: var(--green-wash); }
+    .service-choice strong { display: block; font: 800 17px/1.4 var(--serif); }
+    .service-choice small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .rating-scale { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 8px 0; }
+    .rating-star { min-width: 48px; min-height: 52px; border: 1px solid var(--line); color: var(--gold); background: var(--card); font-size: 26px; cursor: pointer; }
+    .rating-star.active { border-color: var(--gold); background: var(--gold-wash); }
+    .toast { position: fixed; right: max(16px, calc((100vw - 520px)/2 + 16px)); bottom: calc(78px + var(--safe-bottom)); left: max(16px, calc((100vw - 520px)/2 + 16px)); z-index: 11; width: min(488px,calc(100% - 32px)); margin-inline: auto; transform: translateY(12px); border: 1px solid var(--ink); padding: 12px 14px; color: #fff; background: var(--ink); font-size: 14px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .16s ease, transform .16s ease; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .modal-layer { position: fixed; inset: 0; z-index: 15; display: grid; align-items: end; justify-items: center; padding: 12px 14px calc(12px + var(--safe-bottom)); background: rgba(22,33,29,.6); }
+    .modal-layer[hidden] { display: none; }
+    .modal-sheet { width: min(100%, 492px); max-height: min(82dvh, 680px); overflow: auto; border: 1px solid var(--line); padding: 22px; background: var(--paper); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+    .modal-handle { width: 48px; height: 5px; margin: -9px auto 18px; background: var(--sage-dark); }
+    .modal-title { margin: 0 0 8px; color: var(--ink); font: 850 24px/1.35 var(--serif); }
+    .modal-copy { margin: 0 0 16px; color: var(--muted); font-size: 15px; line-height: 1.65; }
+    .hidden { display: none !important; }
+    .screen-status { min-height: 20px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 360px) {
+      :root { --page-gutter: 16px; }
+      .app-title { font-size: 29px; }
+      .app-title.big { font-size: 33px; }
+      .home-grid { gap: 9px; }
+      .home-tile { padding: 12px; }
+      .home-tile strong { font-size: 17px; }
+      .button-row { gap: 7px; }
+      .button-row .button { padding-inline: 8px; font-size: 14px; }
+      .tab-label { font-size: 12px; }
+    }
+    @media (min-width: 760px) {
+      body { padding: 20px 0; }
+      .device { min-height: calc(100dvh - 40px); border: 1px solid rgba(22,33,29,.14); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="device" id="app" aria-live="off">
+    <header class="app-header" id="screen-header"></header>
+    <main class="page-content" id="screen-content" tabindex="-1"></main>
+    <nav class="tabbar" id="tabbar" aria-label="主要功能"></nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-layer" id="modal-layer" hidden>
+    <section class="modal-sheet" id="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title"></section>
+  </div>
+  <script>
+  (() => {
+    "use strict";
+    const STORE_KEY = "walkwith-offline-demo-v1";
+    const COLORS = { ink: "#16211D", ink2: "#232C27", muted: "#4E564C", paper: "#EDEAE1", card: "#FAF8F2", red: "#A33427", redDark: "#7B2419", green: "#2B6047", sage: "#DDE2D7", gold: "#895A0B" };
+    const ICONS = {
+      home: "M3 11 12 3 21 11 M5.5 9.5V21h13V9.5 M9 21v-6h6v6",
+      search: "M10.5 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14M15.5 15.5 21 21",
+      person: "M12 3a4.2 4.2 0 1 1 0 8.4A4.2 4.2 0 0 1 12 3M4 21c0-4.8 3.6-7.2 8-7.2s8 2.4 8 7.2",
+      mic: "M12 2.5a3.2 3.2 0 0 1 3.2 3.2v5.8a3.2 3.2 0 0 1-6.4 0V5.7A3.2 3.2 0 0 1 12 2.5ZM5.5 11v1.2a6.5 6.5 0 0 0 13 0V11M12 18.7v2.8M8.5 21.5h7",
+      calendar: "M4 5h16v16H4zM8 3v4M16 3v4M4 9h16",
+      clinic: "M3 9 12 3l9 6v12H3zM9 21v-7h6v7M12 6.5v5M9.5 9h5",
+      body: "M12 2.6a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM12 7v7m0 0-3 7.5m3-7.5 3 7.5m-4.2-12L7.8 9m8.4 0L12 10.5",
+      car: "M2.5 16.5V12l3-5.5h13l3 5.5v4.5M2.5 16.5h19M7 16.5v3.5m10-3.5V20M8 11.5h8M5 8h14",
+      check: "M4 13l5.5 5.5L20 6",
+      clock: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18ZM12 7v5l4 2.5",
+      pin: "M12 2.5A6.5 6.5 0 0 0 5.5 9C5.5 14 12 21.5 12 21.5S18.5 14 18.5 9A6.5 6.5 0 0 0 12 2.5Zm0 4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z",
+      chat: "M12 3.5A8.5 8.5 0 0 0 3.5 12c0 1.7.5 3.2 1.4 4.5L3.5 21l4.7-1.6A8.5 8.5 0 1 0 12 3.5Z",
+      phone: "M6.5 3h3L11 8l-2.5 1.5c1 3.5 2.5 5 6 6L16 13l5 1.5v3c0 1.5-1.5 3-3 3C10 20.5 3.5 14 3.5 6c0-1.5 1.5-3 3-3Z",
+      wifi: "M3 3l18 18M2.5 8.5a14 14 0 0 1 19 0M6 12.5a9.5 9.5 0 0 1 9 0M9.5 16.5a5 5 0 0 1 5 0M12 20v.5",
+      coin: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 4v10m3-7a3 3 0 0 0-6 0c0 3 6 1 6 4a3 3 0 0 1-6 0",
+      question: "M8 8.5a4 4 0 1 1 4 6.5V17m0 3.5v.5",
+      chevron: "m9 4 8 8-8 8",
+      accessibility: "M12 3a1.8 1.8 0 1 1 0 3.6A1.8 1.8 0 0 1 12 3ZM5 8h14M12 8v5m0 0-5 8m5-8 5 8m-8-7 3 2 5-2",
+      family: "M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2 21v-2a6 6 0 0 1 12 0v2m-1-6a6 6 0 0 1 11 3v2",
+      assistant: "M12 2.5 13.8 9 20 12l-6.2 3-1.8 6.5L10.2 15 4 12l6.2-3L12 2.5ZM19 2l.8 3 3.2 1.5L20 8l-1 3-.8-3L15 6.5 18.2 5 19 2Z",
+      notifications: "M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4",
+      escort: "M4 21v-3a8 8 0 0 1 16 0v3M12 3v9m0 0 5-3m-5 3L7 9M6 4l3-2m9 2-3-2",
+      records: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h6",
+      settings: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-6v3m0 14v3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M2 12h3m14 0h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
+      filter: "M3 5h18l-7 8v6l-4-2v-4L3 5Z",
+      heart: "M20.5 8.8c0 5-8.5 11-8.5 11s-8.5-6-8.5-11a4.5 4.5 0 0 1 8.5-2.1 4.5 4.5 0 0 1 8.5 2.1Z",
+      star: "m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z",
+      support: "M3.5 12a8.5 8.5 0 1 1 17 0c0 3-2.5 4.5-5 4.5h-2v2H10v-2c-4.1-.5-6.5-2-6.5-4.5ZM9 21h6m-3-6V9",
+      voice: "M5 10v4m4-8v12m4-16v20m4-13v6m4-4v2",
+      cross: "M9.5 2.5h5v7h7v5h-7v7h-5v-7h-7v-5h7z"
+    };
+    const icon = (name, size = 22, color = COLORS.ink2, label = "") => {
+      const path = ICONS[name] || ICONS.question;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"${label ? ` role="img" aria-label="${esc(label)}"` : ""}><path d="${path}" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    };
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const todayLabel = () => {
+      const d = new Date();
+      try { return new Intl.DateTimeFormat("zh-HK", { weekday: "long", month: "long", day: "numeric" }).format(d); }
+      catch { return "今日"; }
+    };
+    const defaults = {
+      settings: { bigText: false, sound: true, reminders: true, language: "廣東話" },
+      filters: { district: "九龍城", gender: "唔介意", accessibility: "全部" },
+      appointment: null,
+      ride: null,
+      paid: false,
+      help: [],
+      notifications: [
+        { title: "陪診進度更新", body: "李姑娘已安全陪容姨到達診所。", time: "今日 14:15", unread: true },
+        { title: "覆診提醒", body: "明天下午 2:30 有預約，記得帶覆診紀錄。", time: "今日 09:30", unread: true }
+      ],
+      review: 0,
+      name: "容姨"
+    };
+    const loadState = () => {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(defaults);
+        const saved = JSON.parse(raw);
+        return {
+          ...structuredClone(defaults), ...saved,
+          settings: { ...defaults.settings, ...(saved.settings || {}) },
+          filters: { ...defaults.filters, ...(saved.filters || {}) },
+          notifications: Array.isArray(saved.notifications) ? saved.notifications : structuredClone(defaults.notifications),
+          help: Array.isArray(saved.help) ? saved.help : []
+        };
+      } catch { return structuredClone(defaults); }
+    };
+    let data = loadState();
+    let storageAvailable = true;
+    const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); storageAvailable = true; } catch { storageAvailable = false; } };
+    let ui = { screen: "home", stack: [], modal: "", doctorId: 1, escortId: 1, symptom: "膝頭", spoken: false, toastTimer: 0, speech: null, filter: "全部", confirm: false };
+    const $ = (id) => document.getElementById(id);
+    const header = $("screen-header");
+    const content = $("screen-content");
+    const tabbar = $("tabbar");
+    const toastBox = $("toast");
+    const modalLayer = $("modal-layer");
+    const tabLabel = { home: "首頁", doctors: "搵醫師", ai: "AI助手", call: "打電話", me: "我的", fHome: "總覽", fTrack: "追蹤", fHelp: "求助", fBook: "代約", fReport: "報告" };
+    const doctors = [
+      { id: 1, name: "陳惠貞醫師", detail: "女中醫・註冊中醫", reg: "004812", specialty: "內科・針灸", rating: "4.9", count: 128, slot: "今日 星期四 下午 2:30 有位", door: "門口平坦無樓梯・有人扶", transport: "無障礙車上門接（$70）", price: "$200–300", address: "九龍城賈炳達道 88 號", services: "膝痛、腰背痛、針灸、中藥", languages: "廣東話、普通話", comment: "醫師講得清楚，收費同預先寫明的一樣。" },
+      { id: 2, name: "林國華醫師", detail: "男中醫・跌打・內科", reg: "002736", specialty: "跌打・內科", rating: "4.8", count: 96, slot: "今日 星期四 下午 3:30 有位", door: "門口無樓梯・有輪椅斜板", transport: "無障礙車上門接（$70）", price: "$180–250", address: "九龍城龍崗道 16 號", services: "跌打、肌肉痛、內科", languages: "廣東話、普通話", comment: "覆診時慢慢解釋，診所門口容易到。" }
+    ];
+    const escorts = [
+      { id: 1, name: "李姑娘", title: "註冊保健員・懂廣東話", rate: 120, rating: "4.9", reviews: 83, skills: "陪診、取藥、輪椅協助", availability: "今日下午有位" },
+      { id: 2, name: "黃姑娘", title: "長者照顧員・懂廣東話及普通話", rate: 110, rating: "4.8", reviews: 57, skills: "覆診陪同、交通協助", availability: "明天下午有位" }
+    ];
+    const doctor = () => doctors.find((x) => x.id === Number(ui.doctorId)) || doctors[0];
+    const escort = () => escorts.find((x) => x.id === Number(ui.escortId)) || escorts[0];
+    const total = (consult = 200, medicine = 120, ride = 70) => consult + medicine + ride;
+    const money = (n) => `$${Number(n).toLocaleString("en-HK")}`;
+    const btn = (label, action, ico = "", variant = "primary", size = "", extra = "") => `<button type="button" class="button ${variant} ${size}" data-action="${esc(action)}" ${extra}>${ico ? icon(ico, size === "large" ? 26 : 22, variant === "secondary" ? COLORS.ink : "#FFFFFF") : ""}<span>${esc(label)}</span></button>`;
+    const tile = (ico, title, sub, action, tone = "") => `<button type="button" class="home-tile ${tone}" data-action="${esc(action)}"><span class="tile-icon">${icon(ico, 27, tone ? "#FFFFFF" : COLORS.red)}</span><span class="tile-copy"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span></button>`;
+    const navCard = (ico, title, sub, action, red = false) => `<button type="button" class="nav-card" data-action="${esc(action)}"><span class="nav-icon ${red ? "red" : ""}">${icon(ico, 24, red ? COLORS.red : COLORS.green)}</span><span class="nav-copy"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span><span class="chevron">${icon("chevron",20,COLORS.muted)}</span></button>`;
+    const headerMarkup = (title, subtitle = "", { tone = "ink", badge = "", badgeTone = "green", back = ui.stack.length > 0, watermark = title.slice(0, 1), speak = false } = {}) => {
+      const titleClass = data.settings.bigText ? "app-title big" : "app-title";
+      const subtitleClass = `app-subtitle${data.settings.bigText ? " big" : ""}`;
+      const safeTitle = esc(title);
+      header.className = `app-header${tone === "green" ? " is-green" : tone === "plum" ? " is-plum" : ""}`;
+      header.dataset.watermark = esc(watermark || "同");
+      header.innerHTML = `${back || badge || speak ? `<div class="header-top"><div class="header-left">${back ? `<button type="button" class="back-button" data-action="back" aria-label="返回上一頁">${icon("chevron",17,"#FFFFFF")}<span>返回</span></button>` : ""}${badge ? `<span class="header-badge ${badgeTone === "red" ? "is-red" : ""}">${esc(badge)}</span>` : ""}</div>${speak ? `<button type="button" class="sound-button" data-action="read-title" aria-label="讀出標題">${icon("voice",22,"#FFFFFF")}</button>` : ""}</div>` : ""}<h1 class="${titleClass}">${safeTitle}</h1>${subtitle ? `<p class="${subtitleClass}">${esc(subtitle)}</p>` : ""}`;
+    };
+    const section = (text, ico = "") => `<h2 class="section-heading">${ico ? icon(ico,21,COLORS.green) : ""}${esc(text)}</h2>`;
+    const facts = (rows) => `<ul class="facts">${rows.map(([ico, text]) => `<li class="fact">${icon(ico,19,COLORS.muted)}<span>${esc(text)}</span></li>`).join("")}</ul>`;
+    const card = (inner, cls = "") => `<section class="card card-pad ${cls}">${inner}</section>`;
+    const tabDef = {
+      elder: [ ["home","home","首頁"], ["doctors","search","搵醫師"], ["ai","assistant","AI助手","center"], ["call","phone","打電話","green"], ["me","person","我的"] ],
+      family: [ ["fHome","home","總覽"], ["fTrack","pin","追蹤"], ["fHelp","support","求助","center","family"], ["fBook","calendar","代約","green","family"], ["fReport","records","報告","family"] ]
+    };
+    const activeTab = () => ({ home:"home", symptom:"doctors", doctors:"doctors", detail:"doctors", access:"doctors", booking:"doctors", fare:"doctors", trip:"home", fee:"home", receipt:"me", record:"me", my:"me", settings:"me", notifications:"me", ai:"ai", call:"call", escort:"doctors", escortList:"doctors", escortBook:"doctors", escortLive:"home", familyHome:"fHome", familyTrack:"fTrack", familyBook:"fBook", familyReport:"fReport", familyHelp:"fHelp" }[ui.screen] || "home");
+    const isFamily = () => ["familyHome","familyTrack","familyBook","familyReport","familyHelp"].includes(ui.screen);
+    const renderTabs = () => {
+      const group = isFamily() ? "family" : "elder";
+      const active = activeTab();
+      tabbar.innerHTML = tabDef[group].map(([key, ico, label, center, family]) => {
+        const selected = key === active;
+        const classes = ["tab", selected ? "selected" : "", center ? "center" : "", key === "call" || key === "fBook" ? "green" : "", family ? "family" : ""].filter(Boolean).join(" ");
+        return `<button type="button" class="${classes}" data-action="tab" data-tab="${key}" role="tab" aria-selected="${selected}" aria-label="${label}"><span class="tab-icon">${icon(ico,center ? 25 : 22,center ? "#FFFFFF" : key === "call" || key === "fBook" ? COLORS.green : selected ? COLORS.red : COLORS.ink2)}</span><span class="tab-label">${label}</span></button>`;
+      }).join("");
+      tabbar.setAttribute("aria-label", group === "family" ? "家人版主要功能" : "長者版主要功能");
+    };
+    const appointmentCard = () => `<button class="home-appointment" type="button" data-action="appointment"><span>${icon("calendar",27,COLORS.gold)}</span><span class="copy"><strong>${data.appointment ? `${esc(data.appointment.date)} ${esc(data.appointment.time)}　陳惠貞醫師` : "今日 2:30　陳惠貞醫師"}</strong><span>${data.appointment ? "預約已確認・查看進度" : "李姑娘陪診中・查看陪診進度"}</span></span>${icon("chevron",20,COLORS.gold)}</button>`;
+    const screenHome = () => {
+      headerMarkup(`午安，${data.name}`, "搵醫師、搵陪診員，安全出門睇症。", { badge: "同行 WalkWith", watermark: "同", speak: true, back: false });
+      return `${appointmentCard()}<button type="button" class="button large voice-button" data-action="voice"><span class="voice-disc">${icon("mic",28,"#FFFFFF")}</span><span class="copy"><strong>撳住用廣東話講</strong><small>唔使打字，講出邊度唔舒服就得</small></span></button><div class="home-grid">${tile("clinic","自己搵醫師","診金・無障礙一眼睇清","doctors")}${tile("escort","搵陪診員","全程陪診・安全接送","escort","green")}</div>${navCard("family","家人版・屋企人幫手","代約診所・代付・實時追蹤","family")}${navCard("chat","唔識用？即刻求助","通知家人，請佢哋幫你處理","help",true)}<div class="offline-note">${icon("wifi",17,COLORS.green)}<span>示範資料儲存在此裝置，離線亦可用；不會接駁真實醫療或支付服務。</span></div>`;
+    };
+    const doctorCard = (d) => `<button type="button" class="doctor-card" data-action="doctor" data-id="${d.id}" aria-label="查看${esc(d.name)}詳情"><span class="doctor-top"><span class="doctor-symbol">${icon("clinic",28,COLORS.ink2)}</span><span class="doctor-copy"><h3>${esc(d.name)}（${esc(d.detail.split("・")[0])}）</h3><span class="doctor-sub">${esc(d.specialty)}・註冊編號 ${esc(d.reg)}</span><span class="status-inline"><span class="status-dot"></span>${esc(d.slot)}</span></span></span>${facts([["accessibility",d.door],["car",d.transport]])}<span class="fee-band"><span>診金（可用醫療券）</span><strong>${esc(d.price)}</strong></span><span class="rating"><span class="stars">★★★★★</span> ${esc(d.rating)}・${d.count} 位長者推薦</span></button>`;
+    const screenDoctors = () => {
+      headerMarkup("揀一位醫師", "先看診金、門口設施和時間，再決定。", { badge: "九龍城", watermark: "醫", speak: false });
+      const filtered = doctors.filter(d => ui.filter === "全部" || (ui.filter === "女醫師" ? d.detail.includes("女") : ui.filter === "今日有位" ? d.slot.includes("今日") : ui.filter === "可用醫療券" ? true : true));
+      return `${section("篩選醫師","filter")}<div class="filter-row">${["全部","女醫師","今日有位","可用醫療券"].map(x => `<button type="button" class="chip ${ui.filter===x?"selected":""}" data-action="filter" data-filter="${esc(x)}">${ui.filter===x?icon("check",16,"#FFFFFF"):""}${esc(x)}</button>`).join("")}</div><div class="screen-status">${filtered.length} 位醫師・資料為離線示範</div>${filtered.map(doctorCard).join("")}${filtered.length ? "" : `<div class="empty-state"><strong>暫時沒有符合的醫師</strong><p>改一改篩選條件，再看其他醫師。</p><button class="button small secondary" data-action="filter" data-filter="全部">清除篩選</button></div>`}`;
+    };
+    const screenSymptom = () => {
+      headerMarkup("邊度唔舒服？", "揀一個位置，唔使打字。", { badge: "搵醫師", watermark: "症", speak: true });
+      const options = [["膝頭","膝頭痛・上落樓梯痛"],["腰背","腰痠背痛・坐低起身辛苦"],["頭","頭暈頭痛・睡唔好"],["腸胃","腸胃唔舒服・肚脹"],["其他","其他・我想自己講"]];
+      return `${section("主要唔舒服的位置","body")}<div class="service-grid">${options.map(([key,label])=>`<button type="button" class="service-choice" data-action="symptom" data-symptom="${esc(key)}"><span class="choice-icon">${icon("body",25,ui.symptom===key?COLORS.red:COLORS.green)}</span><span><strong>${esc(key)}</strong><small>${esc(label.split("・").slice(1).join("・"))}</small></span>${ui.symptom===key?icon("check",22,COLORS.red):icon("chevron",18,COLORS.muted)}</button>`).join("")}</div>${card(`<div class="field-wrap"><label class="field-label" for="symptom-note">想補充？</label><textarea id="symptom-note" class="text-control" maxlength="240" placeholder="例如：膝頭痛咗幾日……">${esc(ui.note||"")}</textarea></div><p class="small-copy">資料只在本機示範使用；唔會傳到網上。</p>`)}${btn("按此看醫師名單","doctors","search","primary","large")}`;
+    };
+    const screenDetail = () => {
+      const d=doctor();
+      headerMarkup(d.name,`${d.detail}・註冊中醫 ${d.reg}`,{ badge:"醫師詳情", watermark:"診", speak:true });
+      return `${card(`<div class="doctor-top"><span class="doctor-symbol">${icon("clinic",31,COLORS.ink2)}</span><div class="doctor-copy"><h2 class="card-title">${esc(d.name)}</h2><div class="doctor-sub">${esc(d.specialty)}・九龍城</div><div class="rating"><span class="stars">★★★★★</span> ${esc(d.rating)}・${d.count} 位推薦</div></div></div><div class="fee-band"><span>診金（可用醫療券）</span><strong>${esc(d.price)}</strong></div>`)}${section("交通與門口","accessibility")}${card(facts([["accessibility",d.door],["car",d.transport],["pin",d.address],["clock",d.slot]]),"flat")}${section("醫師資料","records")}${card(`<div class="option-line"><span>服務</span><strong>${esc(d.services)}</strong></div><div class="option-line"><span>應診語言</span><strong>${esc(d.languages)}</strong></div><blockquote class="quote">「${esc(d.comment)}」</blockquote>`)}${btn("預約接載","booking","car","primary","large")}<button class="button secondary" data-action="access">${icon("accessibility",21,COLORS.ink)}<span>查看無障礙詳情</span></button>`;
+    };
+    const screenAccess = () => {
+      const d=doctor(); headerMarkup("門口・無障礙資料", "先看清楚路線和設施。", { badge:"出行資訊", watermark:"路", speak:false });
+      return `${card(`<h2 class="card-title">${esc(d.name)}</h2><p class="small-copy">${esc(d.address)}</p>${facts([["accessibility","門口平坦無樓梯・有扶手"],["accessibility","診所內有升降機"],["car","復康車可到門口・可用斜板"],["person","可安排人手扶助"],["records","附近設有洗手間"]])}`)}<div class="notice">資料為示範，實際路況及診所設施請先向診所確認。</div>${btn("選日期時間","booking","calendar","primary","large")}`;
+    };
+    const screenBooking = () => {
+      const d=doctor(); headerMarkup("預約接載",`${d.name}・${d.address}`,{ badge:"選時間", watermark:"車", speak:false });
+      const day=ui.date||"今日"; const time=ui.time||"下午 2:30";
+      return `${card(`<h2 class="card-title">復康車直達診所門口</h2><p class="small-copy">確認時間後，先查看車費明細。按下一步不會立即叫車。</p><div class="select-row"><label class="select-label" for="date-select">日期</label><select class="select-control" id="date-select"><option ${day==="今日"?"selected":""}>今日</option><option ${day==="聽日"?"selected":""}>聽日</option><option ${day==="後日"?"selected":""}>後日</option></select></div><div class="select-row"><label class="select-label" for="time-select">時間</label><select class="select-control" id="time-select"><option ${time==="上午 10:00"?"selected":""}>上午 10:00</option><option ${time==="下午 2:30"?"selected":""}>下午 2:30</option><option ${time==="下午 4:00"?"selected":""}>下午 4:00</option></select></div><div class="toggle-row"><span class="toggle-copy"><strong>需要輪椅斜板</strong><small>安排合適車輛，司機會協助上車</small></span><button type="button" class="switch" role="switch" aria-label="需要輪椅斜板" aria-checked="${ui.needRamp!==false}" data-action="toggle-ramp"></button></div>`)}${card(`<div class="money-row"><span class="label">診金參考</span><strong class="money">${esc(d.price)}</strong></div><div class="money-row"><span class="label">無障礙車（來回估算）</span><strong class="money">$70</strong></div><p class="small-copy">按「查看車費」會先顯示明細；確認後才算完成示範預約。</p>`)}<button type="button" class="button primary large" data-action="show-fare">${icon("coin",26,"#FFFFFF")}<span>查看車費・再確認</span></button><button class="button ghost" data-action="back">返回醫師詳情</button>`;
+    };
+    const screenFare = () => {
+      const d=doctor(); const consult=200, meds=120, ride=70;
+      headerMarkup("確認前先睇車費",`${ui.date||"今日"} ${ui.time||"下午 2:30"}・${d.name}`,{ badge:"車費明細", watermark:"費", speak:false });
+      return `${card(`<div class="money-row"><span class="label">診金估算</span><strong class="money">${money(consult)}</strong></div><div class="money-row"><span class="label">藥費估算</span><strong class="money">${money(meds)}</strong></div><div class="money-row"><span class="label">無障礙車來回</span><strong class="money">${money(ride)}</strong></div><div class="money-row total"><span class="label">合共參考</span><strong class="money-accent">${money(total(consult,meds,ride))}</strong></div><p class="small-copy">金額為示範估算，實際診金及藥費以診所為準。未確認前不會安排車輛。</p>`)}<div class="notice gold">你而家仲未叫車。確認後會顯示本機示範的司機和車牌資料。</div><button type="button" class="button primary large" data-action="confirm-ride">${icon("check",26,"#FFFFFF")}<span>好，幫我預約並安排車</span></button><button class="button secondary" data-action="back">返回修改時間</button>`;
+    };
+    const routeMap = () => `<div class="map-card" role="img" aria-label="示範路線：九龍城屋邨至陳惠貞醫師診所"><svg class="route-map" viewBox="0 0 420 194" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="420" height="194" fill="#E7E8DD"/><path d="M-20 38H440M-20 88H440M-20 143H440M55-20v240M141-20v240M251-20v240M356-20v240" stroke="#F9F8F1" stroke-width="17"/><path d="M-20 38H440M-20 88H440M-20 143H440M55-20v240M141-20v240M251-20v240M356-20v240" stroke="#D3D3C8" stroke-width="1.2"/><path d="M74 150c26-3 41-43 75-44 27 0 30 23 54 18 34-7 28-68 66-70 25-2 33 11 64 7" fill="none" stroke="#A33427" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 0"/><circle cx="74" cy="150" r="11" fill="#2B6047" stroke="#fff" stroke-width="4"/><circle cx="333" cy="61" r="12" fill="#A33427" stroke="#fff" stroke-width="4"/><text x="24" y="177" fill="#232C27" font-size="12" font-family="sans-serif">屋企附近</text><text x="274" y="38" fill="#232C27" font-size="12" font-family="sans-serif">診所門口</text></svg><span class="map-label">${icon("pin",16,COLORS.red)}示範路線・不使用網絡地圖</span></div><div class="driver-panel"><span class="eyebrow">示範車輛・已安排</span><span class="license-plate">WB 2486</span><strong>司機：陳先生</strong><span class="small-copy">約 12 分鐘到達・車輛有輪椅斜板</span></div>`;
+    const screenTrip = () => {
+      const r=data.ride; headerMarkup(r?.status==="arrived"?"已安全到達":"車已安排",`${r?.date||"今日"} ${r?.time||"下午 2:30"}・陳惠貞醫師診所`,{ badge:"出行中", badgeTone:r?.status==="arrived"?"green":"red", watermark:"行", speak:false });
+      const steps=[ ["14:00","車輛已安排","示範預約已確認"],["14:12","司機已出發","車牌 WB 2486"],["14:24","到達診所","診所門口平坦・有人協助"] ];
+      return `${routeMap()}${card(`<div class="timeline">${steps.map((s,i)=>`<div class="timeline-step ${r?.status==="arrived"||i<2?"done":i===2?"current":""}"><span class="timeline-marker">${i<(r?.status==="arrived"?3:2)?icon("check",14,"#FFFFFF"):""}</span><span class="timeline-copy"><strong>${s[0]}　${s[1]}</strong><small>${s[2]}</small></span></div>`).join("")}</div>`)}${r?.status==="arrived"?btn("查看診後費用","fee","coin","primary","large"):btn("示範：我已上車","arrived","check","primary","large")}${btn("打電話給陪診員","sim-call","phone","green")}<button class="button ghost" data-action="notify-family">通知家人行程</button>`;
+    };
+    const screenFee = () => {
+      headerMarkup("今日費用明細", "診金、藥費、車費分開列明。", { badge:"結算示範", watermark:"費" });
+      const t=total();
+      return `${card(`<div class="money-row"><span class="label">陳惠貞醫師診金</span><strong class="money">$200</strong></div><div class="money-row"><span class="label">五日中藥</span><strong class="money">$120</strong></div><div class="money-row"><span class="label">無障礙車來回</span><strong class="money">$70</strong></div><div class="money-row total"><span class="label">合共</span><strong class="money-accent">${money(t)}</strong></div>`)}<div class="notice gold">此頁只作費用流程示範，不會連接銀行或扣款。</div>${data.paid?`<div class="notice">${icon("check",19,COLORS.green)} 示範付款已完成，可查看本機收據。</div>${btn("查看收據","receipt","records","green","large")}`:btn(`確認示範付款 ${money(t)}`,"pay","coin","primary","large")}<button class="button secondary" data-action="record">先看診後紀錄・覆診紀錄</button>`;
+    };
+    const screenReceipt = () => {
+      const t=total(); headerMarkup("付款收據", "示範收據只儲存在此裝置。", { badge:"已完成", watermark:"妥" });
+      return `${card(`<div style="text-align:center;padding:8px 0 15px">${icon("check",44,COLORS.green)}<h2 class="card-title">已完成示範付款</h2><div class="money-accent" style="font-size:30px;margin-top:8px">${money(t)}</div><p class="small-copy">收據編號 WW-${new Date().toISOString().slice(0,10).replaceAll("-","")}-001</p></div><div class="money-row"><span class="label">診金＋針灸</span><strong class="money">$200</strong></div><div class="money-row"><span class="label">五日中藥</span><strong class="money">$120</strong></div><div class="money-row"><span class="label">復康車來回</span><strong class="money">$70</strong></div><div class="money-row total"><span class="label">總額</span><strong class="money">${money(t)}</strong></div>`)}${btn("評價今次陪診","review","star","primary","large")}${btn("返回首頁","home","home","secondary")}`;
+    };
+    const screenRecord = () => {
+      headerMarkup("診後紀錄・覆診紀錄", "醫師、醫囑和費用放在一起。", { badge:"我的紀錄", watermark:"記" });
+      const paid = data.paid;
+      return `${card(`<div class="eyebrow">${todayLabel()}</div><h2 class="card-title" style="margin-top:5px">陳惠貞醫師・膝關節勞損</h2><p class="small-copy">已配五日中藥・李姑娘陪診</p><div class="fee-band"><span>本次費用</span><strong>${paid?"$390（已付款）":"$390（待處理）"}</strong></div><p class="body-copy" style="margin-top:12px">醫師叮囑：少上樓梯，每日暖敷膝蓋 15 分鐘，一星期後覆診。</p>`)}${section("交通安排","car")}${card(facts([["pin","由屋企出發・無障礙車接送"],["check","全程陪診・協助取藥"],["clock","診後安全送返屋企"]]))}${btn("看診後費用","fee","coin","secondary")}${btn("再搵一位醫師","doctors","search","green")}`;
+    };
+    const screenFamilyHome = () => {
+      headerMarkup("照顧容姨", "預約、出行和求助一眼看清。", { tone:"green", badge:"家人版・照顧者", watermark:"家", back:false });
+      return `${card(`<div class="profile-row"><span class="avatar">容</span><span class="profile-copy"><strong>容姨・長者版</strong><small>今天下午 2:30・陳惠貞醫師</small></span><span class="status-inline"><span class="status-dot"></span>預約中</span></div>`)}${navCard("pin","實時追蹤容姨","陪診進度・示範位置","family-track")}${navCard("calendar","一站式幫容姨預約","醫師、復康車、陪診員","family-book")}${navCard("records","診後費用及報告","診金、藥費、照顧摘要","family-report")}${navCard("support",data.help.length?"求助通知":"家人求助中心",data.help.length?`${data.help.length} 個本機示範求助` :"容姨需要幫忙時會在此顯示","family-help",true)}<button class="button secondary" data-action="switch-elder">${icon("person",20,COLORS.ink)}<span>返回長者版</span></button>`;
+    };
+    const screenFamilyTrack = () => {
+      headerMarkup("實時追蹤容姨", "由出門到返屋企的進度一目了然。", { tone:"green", badge:"家人版・實時", watermark:"蹤" });
+      return `${card(`<div class="profile-row"><span class="avatar">李</span><span class="profile-copy"><strong>陪診員：李姑娘</strong><small>註冊保健員・懂廣東話</small></span><span class="status-inline"><span class="status-dot"></span>陪診中</span></div>`)}${routeMap()}${card(`<div class="timeline"><div class="timeline-step done"><span class="timeline-marker">${icon("check",14,"#FFFFFF")}</span><span class="timeline-copy"><strong>14:00　已從家中接上容姨</strong><small>同行行程開始</small></span></div><div class="timeline-step current"><span class="timeline-marker"></span><span class="timeline-copy"><strong>14:15　已到達診所</strong><small>陪診員正陪同候診</small></span></div><div class="timeline-step"><span class="timeline-marker"></span><span class="timeline-copy"><strong>診症後　協助取藥</strong><small>完成後安全送回家</small></span></div></div>`)}${btn("打電話給陪診員","sim-call","phone","green")}${btn("查看今日照顧摘要","family-report","records","secondary")}`;
+    };
+    const screenFamilyBook = () => {
+      headerMarkup("替容姨安排出行", "先選日期和時間，再核對車費。", { tone:"green", badge:"家人版・代約", watermark:"約" });
+      return `${card(`<div class="select-row"><label class="select-label" for="family-date">日期</label><select class="select-control" id="family-date"><option>今日</option><option>聽日</option><option>後日</option></select></div><div class="select-row"><label class="select-label" for="family-time">時間</label><select class="select-control" id="family-time"><option>下午 2:30</option><option>上午 10:00</option><option>下午 4:00</option></select></div><div class="toggle-row"><span class="toggle-copy"><strong>復康車需要輪椅斜板</strong><small>車費會在確認前列出</small></span><button type="button" class="switch" role="switch" aria-checked="true" aria-label="復康車需要輪椅斜板" data-action="toggle-ramp"></button></div>`)}${card(`<h2 class="card-title">安排內容</h2>${facts([["clinic","陳惠貞醫師・九龍城"],["escort","陪診員：李姑娘"],["car","無障礙車來回"]])}`)}${btn("查看車費・再確認","family-fare","coin","primary","large")}<div class="notice gold">確認前不會叫車；這是離線示範預約。</div>`;
+    };
+    const screenFamilyReport = () => {
+      headerMarkup("診後陪診報告", "診斷、醫囑和費用方便跟進。", { tone:"green", badge:"家人版・報告", watermark:"報" });
+      const t=total();
+      return `${card(`<div class="eyebrow">最新診斷・陳惠貞醫師</div><h2 class="card-title" style="margin-top:6px">膝關節勞損</h2><p class="small-copy">今日覆診・已配五日中藥</p><p class="body-copy">醫囑：少上樓梯，每日暖敷膝蓋 15 分鐘，一星期後覆診。李姑娘已分好早晚藥量。</p>`)}${card(`<h2 class="card-title">費用明細</h2><div class="money-row"><span class="label">診金＋針灸</span><strong class="money">$200</strong></div><div class="money-row"><span class="label">五日中藥</span><strong class="money">$120</strong></div><div class="money-row"><span class="label">無障礙車來回</span><strong class="money">$70</strong></div><div class="money-row total"><span class="label">合共</span><strong class="money">${money(t)}</strong></div>`)}${data.paid?`<div class="notice">已完成本機付款示範，收據已存於此裝置。</div>`:btn(`示範代付 ${money(t)}`,"pay","coin","primary","large")}<button class="button secondary" data-action="record">打開覆診紀錄</button>`;
+    };
+    const screenFamilyHelp = () => {
+      headerMarkup("家人求助通知", "長者求助和處理狀態都在這裡。", { tone:"green", badge:"家人版・求助", watermark:"助" });
+      if(!data.help.length) return `${section("近期求助","notifications")}<div class="empty-state">${icon("check",31,COLORS.green)}<strong>暫時沒有未處理的求助</strong><p>長者版送出離線示範求助後，通知會出現在這裡。</p></div>${btn("模擬容姨需要幫忙","mock-help","support","secondary")}`;
+      return `${data.help.map((item,i)=>card(`<div class="eyebrow">${esc(item.time||"剛剛")}・${item.done?"已處理":"待接手"}</div><h2 class="card-title" style="margin-top:5px">${esc(item.step||"長者求助")}</h2><p class="body-copy">${esc(item.message||"容姨遇到問題，請打電話聯絡。")}</p>${item.done?`<div class="notice">已標記處理</div>`:btn("標記已處理","resolve-help","check","green","",`data-index="${i}"`)}`)).join("")}`;
+    };
+    const screenEscort = () => {
+      headerMarkup("陪診・出行安排", "有人陪你看診、取藥和安全返家。", { badge:"陪診服務", watermark:"陪", speak:false });
+      return `${section("揀一種陪診服務","escort")}<div class="service-grid"><button class="service-choice" data-action="escort-list" data-type="上門接送・陪睇症"><span class="choice-icon">${icon("escort",26,COLORS.green)}</span><span><strong>上門接送・陪睇症</strong><small>接你出門・陪診・取藥</small></span>${icon("chevron",19,COLORS.muted)}</button><button class="service-choice" data-action="escort-list" data-type="診所會合・陪診"><span class="choice-icon">${icon("clinic",25,COLORS.green)}</span><span><strong>診所會合・陪診</strong><small>診所會面・陪診・協助返家</small></span>${icon("chevron",19,COLORS.muted)}</button></div><div class="notice">服務人員與車輛均為示範資料，未有實際派單。</div>`;
+    };
+    const screenEscortList = () => {
+      headerMarkup("揀陪診員", "看服務經驗和時薪，再選合適人選。", { badge:"陪診員", watermark:"選" });
+      return `${escorts.map((e)=>`<button class="doctor-card" data-action="escort-person" data-id="${e.id}"><span class="doctor-top"><span class="avatar">${esc(e.name.slice(0,1))}</span><span class="doctor-copy"><h3>${esc(e.name)}</h3><span class="doctor-sub">${esc(e.title)}</span><span class="status-inline"><span class="status-dot"></span>${esc(e.availability)}</span></span><span class="money-accent">$${e.rate}<small>/小時</small></span></span><span class="small-copy">${esc(e.skills)}</span><span class="rating"><span class="stars">★★★★★</span> ${esc(e.rating)}・${e.reviews} 位長者推薦</span></button>`).join("")}`;
+    };
+    const screenEscortBook = () => {
+      const e=escort(); headerMarkup("預約陪診員",`${e.name}・${e.title}`,{badge:"服務預約",watermark:"約"});
+      return `${card(`<h2 class="card-title">服務內容</h2>${facts([["escort",e.skills],["clock","預計 3 小時・${money(e.rate*3)} 起"],["car","可選無障礙車接送"]])}<div class="field-wrap"><label class="field-label" for="escort-date">服務日期</label><select id="escort-date" class="select-control"><option>今日</option><option>聽日</option><option>後日</option></select></div>`)}${btn(`確認示範預約・約 ${money(e.rate*3)} 起`,"escort-confirm","check","primary","large")}<p class="small-copy">只作流程示範，不會通知或預約真實服務人員。</p>`;
+    };
+    const screenEscortLive = () => {
+      headerMarkup("陪診進行中", "李姑娘正陪同看診，家人可查看進度。", { tone:"green", badge:"實時保護中", watermark:"護" });
+      return `${card(`<div class="profile-row"><span class="avatar">李</span><span class="profile-copy"><strong>李姑娘・陪緊你</strong><small>目前位置：陳惠貞醫師診所</small></span></div>${facts([["clock","預計下午 4:00 送容姨返屋企"],["check","已協助取藥・家人已收到進度"]])}`)}${card(`<div class="timeline"><div class="timeline-step done"><span class="timeline-marker">${icon("check",14,"#FFFFFF")}</span><span class="timeline-copy"><strong>已到診所</strong><small>陪同候診中</small></span></div><div class="timeline-step current"><span class="timeline-marker"></span><span class="timeline-copy"><strong>看診及取藥</strong><small>等待完成</small></span></div><div class="timeline-step"><span class="timeline-marker"></span><span class="timeline-copy"><strong>安全送返家中</strong></span></div></div>`)}${btn("打電話給陪診員","sim-call","phone","green")}${btn("睇症完畢・查看費用","fee","coin","primary","large")}`;
+    };
+    const screenAI = () => {
+      headerMarkup("廣東話幫你搵", "講出不舒服的地方，我會先幫你整理。", { tone:"plum", badge:"離線示範助手", watermark:"聽", speak:true });
+      const prompts=["膝頭痛，行樓梯唔舒服","我想搵九龍城女中醫","想預約無障礙車同陪診員"];
+      return `${card(`<div class="profile-row"><span class="nav-icon red">${icon("assistant",27,COLORS.red)}</span><span class="profile-copy"><strong>你好，容姨</strong><small>我可以幫你搵醫師或安排陪診。</small></span></div><p class="body-copy" style="margin-top:13px">你好，我係離線示範助手。你可以揀一句試試，資料不會傳到網上。</p>`)}${section("試試問我","chat")}<div class="button-stack">${prompts.map((p,i)=>`<button class="chip" style="justify-content:flex-start;min-height:54px;width:100%;text-align:left" data-action="ai-prompt" data-prompt="${esc(p)}">${icon(i===0?"body":i===1?"clinic":"car",20,COLORS.green)}${esc(p)}</button>`).join("")}</div>${card(`<div id="chat-log" aria-live="polite" class="button-stack"><p class="small-copy">此助手只會在本機按預設例子回覆，不提供診斷，也不會連接 AI 網絡服務。</p></div><label class="field-label" for="ai-input">你想問甚麼？</label><input id="ai-input" class="text-control" type="text" maxlength="120" placeholder="例如：我想搵女中醫">`)}${btn("送出示範問題","ai-send","arrow","primary")}`;
+    };
+    const screenCall = () => {
+      headerMarkup("一鍵打電話", "選擇聯絡人；離線示範不會撥出電話。", { tone:"green", badge:"快速聯絡", watermark:"電" });
+      const people=[["family","家人・阿女","主要照顧聯絡人","阿女"],["escort","陪診員・李姑娘","今日陪診・懂廣東話","李姑娘"],["clinic","陳惠貞醫師診所","覆診及診所資料","診所"],["support","長者支援中心","示範聯絡服務","支援中心"]];
+      return `${people.map(([ico,name,sub,who])=>`<section class="card card-pad flat"><div class="doctor-top"><span class="doctor-symbol">${icon(ico,25,COLORS.green)}</span><span class="doctor-copy"><h3>${esc(name)}</h3><span class="doctor-sub">${esc(sub)}</span></span><button class="button green small" style="width:auto" data-action="sim-call" data-who="${esc(who)}">${icon("phone",18,"#FFFFFF")}<span>試打</span></button></div></section>`).join("")}<div class="notice gold">離線模式不會撥出電話、分享位置或連接緊急服務。</div>`;
+    };
+    const screenMy = () => {
+      headerMarkup("我的", `${data.name}・長者出行示範`, { badge:"個人資料", watermark:"我" });
+      const unread=data.notifications.filter(x=>x.unread).length;
+      return `${card(`<div class="profile-row"><span class="avatar">${esc(data.name.slice(0,1))}</span><span class="profile-copy"><strong>${esc(data.name)}</strong><small>長者版・離線示範資料</small></span></div>`)}${navCard("records","我的覆診紀錄","醫囑、車費與收據","record")}${navCard("notifications","通知中心",unread?`${unread} 條未讀示範通知`:"沒有未讀通知","notifications",true)}${navCard("escort","我的陪診預約","查看陪診與接送流程","escort-live")}${navCard("family","切換家人版","家人代約・實時追蹤・照顧報告","family")}${navCard("settings","字體與系統設定","大字、語音及本機資料","settings")}${btn("返回首頁","home","home","secondary")}`;
+    };
+    const screenSettings = () => {
+      headerMarkup("字體與系統設定", "調整閱讀方式；變更只存在此裝置。", { badge:"設定", watermark:"設" });
+      const toggle=(key,title,desc)=>`<div class="toggle-row"><span class="toggle-copy"><strong>${esc(title)}</strong><small>${esc(desc)}</small></span><button type="button" class="switch" role="switch" aria-checked="${data.settings[key]}" aria-label="${esc(title)}" data-action="setting-toggle" data-key="${key}"></button></div>`;
+      return `${card(`<h2 class="card-title">顯示與語音</h2>${toggle("bigText","超大字體","放大標題和內文，方便閱讀。")}${toggle("sound","廣東話語音提示","支援的瀏覽器會讀出標題和提示。")}${toggle("reminders","覆診提示","本機示範提醒，不會發送通知。")}`)}${card(`<h2 class="card-title">資料與私隱</h2><p class="body-copy">預約、選項和求助狀態只儲存在這個瀏覽器。此示範不連接真實醫療、付款或電話服務。</p><div class="screen-status">${storageAvailable?"此瀏覽器支援本機儲存。":"此模式暫不支援持久儲存；關閉頁面後資料可能清除。"}</div>`)}${btn("清除本機示範資料","reset-data","cross","danger-ghost")}<p class="small-copy">只會清除此示範網頁在本機存下的內容。</p>`;
+    };
+    const screenNotifications = () => {
+      headerMarkup("最新消息", "陪診進度和覆診提示都在這裡。", { badge:"通知中心", watermark:"通" });
+      if(!data.notifications.length) return `<div class="empty-state">${icon("notifications",28,COLORS.muted)}<strong>暫時沒有通知</strong><p>新消息會顯示在這裡。</p></div>${btn("返回我的","my","person","secondary")}`;
+      return `${data.notifications.map((n,i)=>`<section class="card card-pad flat"><div class="doctor-top"><span class="doctor-symbol">${icon(n.unread?"notifications":"check",23,n.unread?COLORS.red:COLORS.green)}</span><div class="doctor-copy"><h3>${esc(n.title)}</h3><p class="small-copy">${esc(n.body)}</p><span class="doctor-sub">${esc(n.time)}${n.unread?"・未讀":"・已讀"}</span></div></div></section>`).join("")}${btn("全部標記為已讀","mark-read","check","secondary")}`;
+    };
+    const screenHelp = () => {
+      headerMarkup("唔識撳？發訊息求助", "選擇卡住的位置，請家人幫忙。", { badge:"長者求助", badgeTone:"red", watermark:"助" });
+      return `${card(`<div class="field-wrap"><label class="field-label" for="help-step">我在哪裡卡住？</label><select class="select-control" id="help-step"><option>搵醫師</option><option>預約接載</option><option>看車費</option><option>付款或收據</option><option>家人版</option><option>其他</option></select></div><div class="field-wrap"><label class="field-label" for="help-note">想告訴家人甚麼？</label><textarea class="text-control" id="help-note" maxlength="180" placeholder="例如：我想問一下預約時間。"></textarea></div>`)}<div class="notice gold">送出後只會在這個瀏覽器的家人版顯示，不會傳送 WhatsApp 或網絡訊息。</div>${btn("送出本機示範求助","send-help","chat","primary","large")}${btn("打電話給家人","sim-call","phone","green")}`;
+    };
+    const screenRecordFamily = () => screenFamilyReport();
+    const screenReview = () => {
+      headerMarkup("今次陪診好嗎？", "你的評價只會保存在本機示範。", { badge:"完成後評價", watermark:"心" });
+      return `${card(`<h2 class="card-title">李姑娘陪診服務</h2><p class="body-copy">今次的接送和陪診安排合適嗎？</p><div class="rating-scale">${[1,2,3,4,5].map(n=>`<button class="rating-star ${data.review===n?"active":""}" aria-label="${n} 星" data-action="rate" data-rating="${n}">★</button>`).join("")}</div><label class="field-label" for="review-note">補充意見（選填）</label><textarea class="text-control" id="review-note" maxlength="200" placeholder="有甚麼想告訴我們？"></textarea>`)}${btn("儲存本機評價","save-review","check","primary","large")}<button class="button secondary" data-action="home">返回首頁</button>`;
+    };
+    const renderScreen = () => {
+      let markup="";
+      switch(ui.screen){
+        case "home": markup=screenHome(); break;
+        case "doctors": markup=screenDoctors(); break;
+        case "symptom": markup=screenSymptom(); break;
+        case "detail": markup=screenDetail(); break;
+        case "access": markup=screenAccess(); break;
+        case "booking": markup=screenBooking(); break;
+        case "fare": markup=screenFare(); break;
+        case "trip": markup=screenTrip(); break;
+        case "fee": markup=screenFee(); break;
+        case "receipt": markup=screenReceipt(); break;
+        case "record": markup=screenRecord(); break;
+        case "familyHome": markup=screenFamilyHome(); break;
+        case "familyTrack": markup=screenFamilyTrack(); break;
+        case "familyBook": markup=screenFamilyBook(); break;
+        case "familyFare": markup=screenFare(); break;
+        case "familyReport": markup=screenFamilyReport(); break;
+        case "familyHelp": markup=screenFamilyHelp(); break;
+        case "escort": markup=screenEscort(); break;
+        case "escortList": markup=screenEscortList(); break;
+        case "escortBook": markup=screenEscortBook(); break;
+        case "escortLive": markup=screenEscortLive(); break;
+        case "ai": markup=screenAI(); break;
+        case "call": markup=screenCall(); break;
+        case "my": markup=screenMy(); break;
+        case "settings": markup=screenSettings(); break;
+        case "notifications": markup=screenNotifications(); break;
+        case "help": markup=screenHelp(); break;
+        case "review": markup=screenReview(); break;
+        default: ui.screen="home"; markup=screenHome();
+      }
+      content.innerHTML=markup;
+      content.classList.toggle("has-tabs", true);
+      renderTabs();
+      if(ui.screen==="ai") renderChatLog();
+      if(ui.screen==="settings") {
+        const s=content.querySelector(".screen-status"); if(s) s.textContent=storageAvailable?"此瀏覽器支援本機儲存。":"此模式暫不支援持久儲存；關閉頁面後資料可能清除。";
+      }
+    };
+    const renderChatLog = () => {
+      const log=$("chat-log"); if(!log) return;
+      const messages=ui.chat||[];
+      log.innerHTML=(messages.length?messages.map(m=>`<div class="notice ${m.from==="user"?"gold":""}"><strong>${m.from==="user"?"你":"同行示範助手"}</strong><br>${esc(m.text)}</div>`).join(""):`<p class="small-copy">此助手只會在本機按預設例子回覆，不提供診斷，也不會連接 AI 網絡服務。</p>`);
+    };
+    const showToast = (text) => {
+      clearTimeout(ui.toastTimer); toastBox.textContent=text; toastBox.classList.add("show"); ui.toastTimer=setTimeout(()=>toastBox.classList.remove("show"),3300);
+    };
+    const go = (screen, options={}) => {
+      if(ui.screen!==screen) ui.stack.push({screen:ui.screen,doctorId:ui.doctorId,escortId:ui.escortId,filter:ui.filter});
+      ui.screen=screen; Object.assign(ui,options); renderScreen(); content.scrollTop=0; content.focus({preventScroll:true});
+    };
+    const back = () => {
+      const previous=ui.stack.pop();
+      if(previous){ui.screen=previous.screen;ui.doctorId=previous.doctorId||ui.doctorId;ui.escortId=previous.escortId||ui.escortId;ui.filter=previous.filter||ui.filter;renderScreen();content.scrollTop=0;}
+      else go("home");
+    };
+    const openModal = (title, text, action="close-modal", iconName="support") => {
+      $("modal-sheet").innerHTML=`<div class="modal-handle"></div><div style="display:grid;justify-items:center;gap:7px;margin-bottom:8px">${icon(iconName,38,COLORS.red)}</div><h2 class="modal-title" id="modal-title">${esc(title)}</h2><p class="modal-copy">${esc(text)}</p><div class="button-stack">${btn("知道了",action,"check","primary","large")}</div>`;
+      modalLayer.hidden=false; $("modal-sheet").querySelector("button")?.focus();
+    };
+    const closeModal=()=>{modalLayer.hidden=true;$("screen-content").focus({preventScroll:true});};
+    const readText=(text)=>{
+      if(!data.settings.sound){showToast("語音提示已關閉，可以到設定打開。");return;}
+      const synth=window.speechSynthesis;
+      if(!synth||!window.SpeechSynthesisUtterance){showToast("此瀏覽器沒有內置語音朗讀；其他功能仍可離線使用。");return;}
+      try { synth.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="zh-HK"; u.rate=.88; synth.speak(u); showToast("正在讀出提示。"); } catch { showToast("此瀏覽器暫時不能朗讀；可以直接閱讀畫面文字。"); }
+    };
+    const startVoice=()=>{
+      const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!Speech){openModal("語音輸入暫不可用","這個手機瀏覽器沒有提供離線語音辨識。你可以使用文字輸入，或直接選不舒服的位置。","close-modal","mic");return;}
+      try{
+        const rec=new Speech(); ui.speech=rec; rec.lang="zh-HK"; rec.interimResults=false; rec.maxAlternatives=1;
+        openModal("正在聆聽","請講出不舒服的位置。語音辨識由瀏覽器提供；若未支援，請改用文字選擇。","stop-voice","mic");
+        rec.onresult=(event)=>{const heard=event.results?.[0]?.[0]?.transcript||"";closeModal();ui.speech=null;ui.symptom=/腰|背/.test(heard)?"腰背":/頭|暈/.test(heard)?"頭":/胃|肚/.test(heard)?"腸胃":"膝頭";ui.spoken=true;ui.note=heard;go("symptom");showToast(`聽到：「${heard}」`);};
+        rec.onerror=()=>{ui.speech=null;closeModal();showToast("未能辨識語音；可以直接選位置或輸入文字。");};
+        rec.onend=()=>{if(ui.speech===rec){ui.speech=null;closeModal();}};
+        rec.start();
+      }catch{ui.speech=null;openModal("語音輸入暫不可用","可以直接選不舒服的位置，或使用文字輸入。","close-modal","mic");}
+    };
+    const setTab=(tab)=>{
+      const routes={home:"home",doctors:"doctors",ai:"ai",call:"call",me:"my",fHome:"familyHome",fTrack:"familyTrack",fHelp:"familyHelp",fBook:"familyBook",fReport:"familyReport"};
+      ui.stack=[]; go(routes[tab]||"home");
+    };
+    const getActionTarget=(action)=>({"home":"home","doctors":"doctors","family":"familyHome","family-track":"familyTrack","family-book":"familyBook","family-report":"familyReport","record":"record","notifications":"notifications","settings":"settings","escort":"escort","escort-live":"escortLive","help":"help","ai":"ai","call":"call"}[action]);
+    document.addEventListener("click", async (event)=>{
+      const target=event.target.closest("[data-action]"); if(!target) return;
+      const action=target.dataset.action;
+      switch(action){
+        case "back": back(); break;
+        case "tab": setTab(target.dataset.tab); break;
+        case "home": case "doctors": case "family": case "family-track": case "family-book": case "family-report": case "record": case "notifications": case "settings": case "escort": case "escort-live": case "help": case "ai": case "call": { const next=getActionTarget(action); if(next) go(next); break; }
+        case "appointment": go("escortLive"); break;
+        case "doctor": ui.doctorId=Number(target.dataset.id)||1; go("detail"); break;
+        case "filter": ui.filter=target.dataset.filter||"全部"; renderScreen(); break;
+        case "symptom": ui.symptom=target.dataset.symptom||"膝頭"; renderScreen(); break;
+        case "access": go("access"); break;
+        case "booking": ui.date=$("date-select")?.value||ui.date||"今日"; ui.time=$("time-select")?.value||ui.time||"下午 2:30"; ui.needRamp=$("ramp-select")?.checked??ui.needRamp; go("booking"); break;
+        case "show-fare": ui.date=$("date-select")?.value||ui.date||"今日"; ui.time=$("time-select")?.value||ui.time||"下午 2:30"; ui.needRamp=ui.needRamp!==false; go("fare"); break;
+        case "family-fare": ui.date=$("family-date")?.value||"今日"; ui.time=$("family-time")?.value||"下午 2:30"; go("familyFare"); break;
+        case "confirm-ride": {
+          data.ride={date:ui.date||"今日",time:ui.time||"下午 2:30",status:"on-the-way",doctorId:ui.doctorId};
+          data.appointment={date:data.ride.date,time:data.ride.time}; save(); go("trip"); showToast("示範行程已建立；沒有連接車隊或網絡。"); break;
+        }
+        case "arrived": if(data.ride){data.ride.status="arrived";save();} go("trip"); showToast("已更新為到達・安全示範狀態。"); break;
+        case "fee": go("fee"); break;
+        case "pay": data.paid=true; save(); if(isFamily()) go("familyReport"); else go("receipt"); showToast("本機付款流程示範已完成；沒有扣款。"); break;
+        case "receipt": go("receipt"); break;
+        case "review": data.review=0; go("review"); break;
+        case "rate": data.review=Number(target.dataset.rating)||0; renderScreen(); break;
+        case "save-review": save(); showToast(data.review?`已儲存 ${data.review} 星本機示範評價。`:"先選擇星數，再儲存評價。"); break;
+        case "escort-list": ui.serviceType=target.dataset.type||"上門接送・陪睇症"; go("escortList"); break;
+        case "escort-person": ui.escortId=Number(target.dataset.id)||1; go("escortBook"); break;
+        case "escort-confirm": data.appointment=data.appointment||{date:"今日",time:"下午 2:30"}; save(); go("escortLive"); showToast("陪診預約示範已完成；沒有聯絡真實服務人員。"); break;
+        case "sim-call": showToast(`離線示範：沒有撥出電話${target.dataset.who?`（${target.dataset.who}）`:""}。`); break;
+        case "notify-family": showToast("已在本機更新行程狀態；沒有傳送網絡訊息。"); break;
+        case "switch-elder": ui.stack=[]; go("home"); break;
+        case "send-help": {
+          const step=$("help-step")?.value||"其他"; const note=$("help-note")?.value?.trim()||"我在使用 App 時需要幫忙。";
+          data.help.unshift({step,message:note,time:"剛剛",done:false}); save(); ui.stack=[]; go("familyHelp"); showToast("已建立本機示範求助，家人版可查看。"); break;
+        }
+        case "mock-help": data.help.unshift({step:"叫不到車時卡住",message:"容姨在預約流程遇到問題，請家人聯絡。",time:"剛剛",done:false}); save(); renderScreen(); showToast("已建立一則本機示範求助。"); break;
+        case "resolve-help": { const idx=Number(target.dataset.index); if(data.help[idx]) data.help[idx].done=true; save(); renderScreen(); showToast("已標記本機示範求助為處理完成。"); break; }
+        case "ai-prompt": { const input=$("ai-input"); if(input) input.value=target.dataset.prompt||""; sendAI(); break; }
+        case "ai-send": sendAI(); break;
+        case "setting-toggle": { const k=target.dataset.key; if(k in data.settings){data.settings[k]=!data.settings[k];save();renderScreen();showToast("設定已儲存在此裝置。");} break; }
+        case "toggle-ramp": ui.needRamp=ui.needRamp===false; target.setAttribute("aria-checked",String(ui.needRamp)); showToast(ui.needRamp?"已選擇需要斜板。":"已取消斜板需要。"); break;
+        case "mark-read": data.notifications.forEach(x=>x.unread=false); save(); renderScreen(); showToast("通知已標記為已讀。"); break;
+        case "reset-data": openModal("清除此裝置的示範資料？","只會移除本示範網頁在這個瀏覽器的預約、通知及設定。此操作不會影響其他 App 資料。","confirm-reset","cross"); break;
+        case "confirm-reset": try{localStorage.removeItem(STORE_KEY);}catch{} data=structuredClone(defaults); ui.stack=[]; closeModal(); go("home"); showToast("已清除 WalkWith 本機示範資料。"); break;
+        case "read-title": readText(`${header.querySelector("h1")?.textContent||"同行"}。${header.querySelector("p")?.textContent||""}`); break;
+        case "voice": startVoice(); break;
+        case "stop-voice": try{ui.speech?.stop();}catch{} ui.speech=null; closeModal(); break;
+        case "close-modal": closeModal(); break;
+        case "close-modal": closeModal(); break;
+      }
+    });
+    function sendAI(){
+      const input=$("ai-input"); const text=(input?.value||"").trim(); if(!text){showToast("先揀一句示範問題或輸入內容。");return;}
+      const answer=/膝|腰|痛|頭|胃/.test(text)?"我聽到你身體不舒服。你可以先選症狀位置，再查看醫師資料；我不會作診斷。":"我可以幫你看醫師、陪診和交通示範。你可以在首頁選「自己搵醫師」或「搵陪診員」。";
+      ui.chat=ui.chat||[]; ui.chat.push({from:"user",text},{from:"assistant",text:answer}); renderScreen(); content.scrollTop=content.scrollHeight;
+    }
+    content.addEventListener("change",(event)=>{
+      if(event.target.id==="symptom-note") ui.note=event.target.value;
+      if(event.target.id==="date-select") ui.date=event.target.value;
+      if(event.target.id==="time-select") ui.time=event.target.value;
+      if(event.target.id==="family-date") ui.date=event.target.value;
+      if(event.target.id==="family-time") ui.time=event.target.value;
+    });
+    modalLayer.addEventListener("click",(event)=>{if(event.target===modalLayer)closeModal();});
+    document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){if(!modalLayer.hidden)closeModal();else back();}});
+    window.addEventListener("storage",(event)=>{if(event.key===STORE_KEY){data=loadState();renderScreen();}});
+    renderScreen();
+  })();
+  </script>
+</body>
+</html>
