@@ -1,25 +1,44 @@
-# WalkWith 同行 — 長者中醫出行與陪診 App (v17)
+# 同行 WalkWith — 長者中醫出行與陪診 App (v17)
 
-WalkWith 同行提供：
-1. **手機離線互動測試版（單一 HTML 檔案，支援 `file://` 或瀏覽器直接開啟）**：
-   - 路徑：[`offline/index.html`](./offline/index.html)
-   - 包含長者版（廣東話語音引導、自己搵醫師、預約無障礙車＋先睇車費再確認、搵陪診員、診後紀錄、求助）與家人版（實時追蹤、一站式代約、診後費用及報告、求助通知）。
-   - 無外部 CDN、無網絡 API 依賴，所有示範狀態儲存在裝置 `localStorage`。
-2. **Expo / React Native 原始碼（v17 Print Design System）**：
-   - `App.tsx`、`src/theme.ts`（v17 色票與 96px 大按鈕 + 8px slab）、`src/ui/WalkWithIcon.tsx`（共用向量線條圖示）、`src/screens/*`（28 個畫面）。
+## ⬇️ 手機測試：一按即下載
 
-## 測試方式
+### 👉 **[撳呢度下載 WalkWith.html](https://lamfanr.github.io/walkwith-app/)**
 
-### 1. 手機／電腦直接測試離線 HTML 版
-下載本 repo 中的 `offline/index.html` 到手機或電腦，直接用瀏覽器打開即可離線測試全部流程。
+打開上面的連結，撳頁面中間紅色大掣「**下載 WalkWith**」，就會下載一個 `WalkWith.html`（約 80KB）。
+之後喺手機「下載」資料夾撳返個檔案，就會用瀏覽器打開 —— **唔使裝 App、唔使註冊、冇網絡都用得**，資料只留喺部電話。
 
-### 2. 執行離線契約與設計系統測試
+> 直接開啟（唔想下載）：<https://lamfanr.github.io/walkwith-app/offline/index.html>
+
+---
+
+## 這個 Repo 有什麼
+
+| 內容 | 路徑 | 說明 |
+|---|---|---|
+| 手機離線測試版 | [`offline/index.html`](./offline/index.html) | 單一 HTML、零外部資源，長者版＋家人版全流程可試 |
+| 下載頁 | [`index.html`](./index.html) | GitHub Pages 首頁，一按下載 |
+| Expo / React Native 原始碼 | `App.tsx`、`src/` | v17 Print Design System，28 個畫面 |
+| 設計 token | [`src/theme.ts`](./src/theme.ts) | ink `#16211D`、paper `#EDEAE1`、card `#FAF8F2`、vermilion `#A33427`；按鈕 96px＋8px slab、資料列 84px |
+| 共用線條圖示 | [`src/ui/WalkWithIcon.tsx`](./src/ui/WalkWithIcon.tsx) | 32 個 24×24 SVG 圖示，已接入 `Btn` 與 `TabBar` |
+| 契約測試 | [`tests/offline-contract.test.mjs`](./tests/offline-contract.test.mjs) | 6 項測試：離線零外部依賴、流程齊全、車費先確認、v17 token、圖示整合 |
+
+## 離線測試版包含什麼
+
+**長者版**：廣東話語音引導 → 自己揀醫師（診金／無障礙設施一眼睇清）→ 預約接載（**先睇車費明細，再確認**）→ 行程與司機車牌 → 費用明細 → 付款收據 → 診後紀錄／覆診紀錄 → 評分；另有「搵陪診員」、「唔識撳？發訊息求助」、通知中心、大字與語音設定、清除本機資料。
+
+**家人版**：總覽、實時追蹤、一站式代約（同樣先睇車費）、診後費用與陪診報告、求助通知處理。
+
+## 本機執行
+
 ```bash
-node --test tests/offline-contract.test.mjs
-```
+# 1. 離線契約與設計系統測試
+node --test tests/offline-contract.test.mjs     # 預期 6/6 通過
 
-### 3. 啟動 Expo 專案
-```bash
+# 2. Expo 專案
 npm install
 npx expo start
 ```
+
+## 注意
+
+示範版本：醫師、車輛、收費、司機全部係假資料，不會連接真實醫療、付款或電話服務。所有紀錄只儲存在使用者裝置。
