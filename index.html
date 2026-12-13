@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16211D">
+<title>同行 WalkWith・下載測試版</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --ink:#16211D; --ink-soft:#232C27; --paper:#EDEAE1; --card:#FAF8F2;
+    --red:#A33427; --red-dark:#7B2419; --green:#2B6047;
+    --muted:#4A5148; --line:#D7D1C4;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink-soft);
+    font-family:"Noto Sans TC","PingFang HK","Hiragino Sans GB","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+    font-size:18px; line-height:1.65; -webkit-text-size-adjust:100%;
+    text-align:center; padding:0 20px 56px;
+  }
+  .sheet{max-width:520px;margin:0 auto}
+  header{
+    background:var(--ink); color:#fff; border-radius:0 0 22px 22px;
+    margin:0 -20px 30px; padding:34px 24px 30px; position:relative; overflow:hidden;
+  }
+  header::after{
+    content:"同"; position:absolute; right:-16px; bottom:-42px;
+    font-family:"Noto Serif TC",serif; font-weight:900; font-size:180px;
+    color:rgba(255,255,255,.06); line-height:1; pointer-events:none;
+  }
+  .eyebrow{
+    display:inline-block; font-size:13px; letter-spacing:.14em;
+    padding:5px 12px; border:1px solid rgba(255,255,255,.34); border-radius:999px;
+    color:#E7E2D6; margin-bottom:16px;
+  }
+  h1{
+    font-family:"Noto Serif TC","Songti TC",serif; font-weight:900;
+    font-size:34px; line-height:1.24; margin:0 0 10px; letter-spacing:.5px;
+  }
+  .sub{margin:0;color:#CFD6CF;font-size:17px}
+
+  .step{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:18px 20px; margin:0 0 14px; text-align:left;
+    display:flex; gap:14px; align-items:flex-start;
+  }
+  .num{
+    flex:none; width:32px; height:32px; border-radius:50%; background:var(--ink);
+    color:#fff; font-weight:700; font-size:16px; display:grid; place-items:center; margin-top:2px;
+  }
+  .step strong{display:block;font-size:19px;line-height:1.4;margin-bottom:2px;color:var(--ink)}
+  .step span{font-size:16px;color:var(--muted)}
+
+  .dl-wrap{position:relative;margin:26px 0 10px}
+  .dl-slab{position:absolute;inset:8px 0 0;background:var(--red-dark);border-radius:14px}
+  .dl{
+    position:relative; display:flex; align-items:center; justify-content:center; gap:12px;
+    width:100%; min-height:96px; border:0; border-radius:14px; background:var(--red);
+    color:#fff; font:inherit; font-weight:700; font-size:24px; letter-spacing:.6px;
+    text-decoration:none; padding:16px 20px; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; transition:transform .08s ease;
+  }
+  .dl:active{transform:translateY(4px)}
+  .dl svg{flex:none}
+  .hint{font-size:15px;color:var(--muted);margin:14px 0 0}
+
+  .alt{display:block;margin:22px auto 0;font-size:17px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+  .note{
+    background:#FBF1DA; border:1px solid #E0C48A; color:#6B4A08;
+    border-radius:12px; padding:14px 16px; font-size:15px; text-align:left; margin:26px 0 0;
+  }
+  .note strong{color:#5A3D06}
+  footer{margin-top:28px;font-size:14px;color:#7A8078;line-height:1.6}
+  @media (max-width:360px){ h1{font-size:29px} .dl{font-size:21px;min-height:88px} }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <span class="eyebrow">測試版・v17</span>
+    <h1>同行 WalkWith</h1>
+    <p class="sub">撳一個掣下載，之後冇網絡都用得。</p>
+  </header>
+
+  <div class="step">
+    <span class="num">1</span>
+    <span><strong>撳下面紅色大掣</strong><span>下載一個檔案，唔使裝 App、唔使註冊。</span></span>
+  </div>
+  <div class="step">
+    <span class="num">2</span>
+    <span><strong>喺「下載」資料夾搵返</strong><span>檔名叫 <code>WalkWith.html</code>，撳一下就會用瀏覽器打開。</span></span>
+  </div>
+  <div class="step">
+    <span class="num">3</span>
+    <span><strong>之後隨時再開都得</strong><span>唔使上網、唔使登入，資料只留喺你部電話。</span></span>
+  </div>
+
+  <div class="dl-wrap">
+    <div class="dl-slab"></div>
+    <a class="dl" href="offline/index.html" download="WalkWith.html">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+      下載 WalkWith
+    </a>
+  </div>
+  <p class="hint">大約 80KB・一秒下載完</p>
+
+  <a class="alt" href="offline/index.html">唔想下載？直接喺瀏覽器開啟</a>
+
+  <div class="note">
+    <strong>iPhone 提示：</strong>撳完「下載」後，如果見到「下載項目」，去「檔案」App 嘅「下載」資料夾，撳 <code>WalkWith.html</code> 就會打開。
+  </div>
+
+  <footer>
+    示範版本：醫師、車輛、收費都係假資料，唔會連接真實醫療、付款或電話服務。<br>
+    所有紀錄只儲存喺你部電話，唔會上傳。
+  </footer>
+
+</div>
+</body>
+</html>
