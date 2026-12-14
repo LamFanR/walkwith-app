@@ -42,3 +42,10 @@ npx expo start
 ## 注意
 
 示範版本：醫師、車輛、收費、司機全部係假資料，不會連接真實醫療、付款或電話服務。所有紀錄只儲存在使用者裝置。
+
+## 圖示來源
+
+介面圖示採用 **Google Material Symbols（Outlined）** 官方 PNG 圖示，以 CSS mask 方式在單一 HTML 內嵌（base64），因此保持零外部請求、離線可用。
+授權：Apache License 2.0 — <https://github.com/google/material-design-icons>
+
+底部常駐欄依 v17 設計稿：**只有「AI助手」是紅色圓形主按鈕**，「打電話」用淺綠色圓角方塊，「首頁」選中時用淺粉紅圓角方塊，其餘為無底色線性圖示。
