@@ -129,3 +129,13 @@ test("the government register is embedded and filterable", () => {
   assert.doesNotMatch(html, /陳惠貞醫師診所/, "no stale demo doctor may remain in the UI");
 });
 
+test("doctor cards share one fixed height and a filter bar opens the filters", () => {
+  assert.match(html, /\.doctor-card \{[^}]*height: 232px/, "cards must have one fixed height");
+  assert.match(html, /\.doctor-card \{[^}]*overflow: hidden/, "card content must be clipped, never taller");
+  assert.match(html, /class="filter-bar" data-action="doc-panel"/, "the design filter bar must exist");
+  assert.match(html, /case "doc-panel": ui\.docPanel = !ui\.docPanel/, "the filter bar must toggle the panel");
+  assert.match(html, /doctor-fee/, "each card must carry the fee line");
+  assert.match(html, /doctor-stars/, "each card must carry the star row");
+  assert.doesNotMatch(html, /\.filter-label \{ margin: 2px 0 -4px/, "no negative margins that make filter text collide");
+});
+

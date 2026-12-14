@@ -96,7 +96,7 @@
     html.big-text .tab-label { font-size: 12px; }
     .page-content { display: flex; flex: 1 1 auto; flex-direction: column; gap: 15px; padding: 18px var(--page-gutter) 30px; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
     .page-content.has-tabs { padding-bottom: max(22px, var(--safe-bottom)); }
-    .page-content > * { min-width: 0; }
+    .page-content > * { flex: 0 0 auto; min-width: 0; }
     .section-heading { display: flex; min-height: 29px; align-items: center; gap: 8px; margin: 5px 0 -3px; color: var(--ink); font: 800 20px/1.35 var(--serif); }
     .section-heading .ico { flex: 0 0 auto; }
     .supporting-copy { margin: -5px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
@@ -177,13 +177,47 @@
     .tab.center .tab-label { margin-top: -1px; color: var(--red); font-weight: 800; }
     .tab.center.family .tab-label { color: var(--green); }
     .filter-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-label { margin: 2px 0 -4px; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+    .filter-label { display: block; margin: 4px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
     input[type="search"].text-control { -webkit-appearance: none; appearance: none; min-height: 54px; font-size: 17px; }
     input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
-    .chip { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; border: 1px solid var(--line); border-bottom: 4px solid var(--sage-dark); padding: 8px 11px 10px; color: var(--ink); background: var(--card); font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; touch-action: manipulation; }
+    .chip { display: inline-flex; min-height: 42px; align-items: center; gap: 7px; flex: 0 0 auto; border: 1px solid var(--line); border-bottom: 4px solid var(--sage-dark); padding: 8px 11px 10px; color: var(--ink); background: var(--card); font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
     .chip.selected { border-color: var(--ink); border-bottom-color: var(--red); color: #fff; background: var(--ink); }
     .chip:active { transform: translateY(3px); border-bottom-width: 1px; }
-    .doctor-card { display: grid; gap: 12px; border: 1px solid var(--line); border-bottom: 4px solid var(--sage-dark); padding: 16px; background: var(--card); text-align: left; cursor: pointer; }
+    .filter-bar { display: flex; width: 100%; min-height: 62px; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-bottom: 4px solid var(--sage-dark); padding: 12px 15px; background: var(--card); color: var(--ink); font-size: 16px; cursor: pointer; touch-action: manipulation; text-align: left; }
+    .filter-bar-left { display: inline-flex; align-items: center; gap: 9px; }
+    .filter-bar-left strong { font-weight: 800; }
+    .filter-bar-right { display: inline-flex; align-items: center; gap: 6px; color: var(--red); font-size: 14px; font-weight: 750; white-space: nowrap; }
+    .filter-panel { display: grid; gap: 12px; border: 1px solid var(--line); padding: 14px 15px 16px; background: var(--card); }
+    .filter-label { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+    .filter-panel .filter-row { gap: 9px; row-gap: 9px; }
+    .filter-panel .chip { flex: 0 1 auto; min-height: 46px; padding: 10px 13px; font-size: 15px; white-space: nowrap; }
+    .search-input { min-height: 56px; font-size: 17px; }
+    .doctor-list { display: grid; gap: 12px; }
+    .doctor-card { display: grid; grid-template-columns: minmax(0,1fr) 22px; align-items: start; gap: 10px; height: 232px; overflow: hidden; border: 1px solid var(--line); border-bottom: 4px solid var(--sage-dark); padding: 14px 14px 12px; background: var(--card); text-align: left; cursor: pointer; }
+    .doctor-main { display: grid; gap: 4px; min-width: 0; }
+    .doctor-name { overflow: hidden; color: var(--ink); font: 900 21px/1.25 var(--serif); white-space: nowrap; text-overflow: ellipsis; }
+    .doctor-name em { margin-left: 5px; font: 400 14px/1 var(--sans); color: var(--muted); font-style: normal; }
+    .doctor-reg { overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
+    .doctor-fee { margin-top: 2px; color: var(--red); font-size: 17px; font-weight: 850; line-height: 1.3; }
+    .doctor-line { color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+    .doctor-access { color: var(--red); font-size: 14px; font-weight: 700; line-height: 1.45; }
+    .doctor-stars { display: inline-flex; align-items: center; gap: 3px; overflow: hidden; font-size: 17px; line-height: 1.3; white-space: nowrap; }
+    .doctor-stars i { font-style: normal; color: var(--sage-dark); }
+    .doctor-stars span { margin-left: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .doctor-meta { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .doctor-addr { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink-2); font-size: 13px; line-height: 1.45; }
+    .doctor-go { display: grid; height: 100%; align-content: center; }
+    html.big-text .doctor-card { height: 256px; }
+    .detail-fee { display: grid; gap: 2px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 2px; }
+    .detail-fee-label { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+    .detail-fee strong { color: var(--red); font-size: 26px; font-weight: 900; line-height: 1.2; }
+    .detail-fee small { color: var(--muted); font-size: 13px; }
+    .option-block { display: grid; gap: 3px; border-bottom: 1px solid var(--line); padding: 11px 0; }
+    .option-block:last-of-type { border-bottom: 0; padding-bottom: 0; }
+    .option-label { color: var(--muted); font-size: 13px; font-weight: 700; }
+    .option-body { margin: 0; color: var(--ink); font-size: 16px; font-weight: 650; line-height: 1.5; }
+    .rating-row { display: flex; align-items: center; gap: 8px; }
+    .rating-text { color: var(--muted); font-size: 14px; font-weight: 650; }
     .doctor-top { display: flex; align-items: flex-start; gap: 12px; }
     .doctor-symbol { display: grid; width: 44px; height: 44px; flex: 0 0 auto; place-items: center; color: var(--green); }
     .doctor-copy { flex: 1; min-width: 0; }
@@ -206,7 +240,7 @@
     .select-control, .text-control { width: 100%; min-height: 52px; border: 1px solid var(--muted); border-radius: 0; padding: 12px 13px; color: var(--ink); background: var(--card); font-size: 16px; }
     .text-control::placeholder { color: #62685F; opacity: 1; }
     textarea.text-control { min-height: 104px; resize: vertical; line-height: 1.6; }
-    .map-card { position: relative; overflow: hidden; border: 1px solid #CAC8BA; background: #E3E4D9; }
+    .map-card { position: relative; flex: none; overflow: hidden; border: 1px solid #CAC8BA; background: #E3E4D9; }
     .route-map { display: block; width: 100%; height: 194px; }
     .map-label { position: absolute; right: 12px; bottom: 11px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); padding: 6px 9px; color: var(--ink); background: rgba(250,248,242,.96); font-size: 12px; }
     .driver-panel { display: grid; gap: 6px; border: 1px solid var(--line); padding: 17px; background: var(--card); text-align: center; }
@@ -363,6 +397,7 @@
         { title: "覆診提醒", body: "明天下午 2:30 有預約，記得帶覆診紀錄。", time: "今日 09:30", unread: true }
       ],
       review: 0,
+      favs: [],
       name: "容姨"
     };
     const loadState = () => {
@@ -382,7 +417,7 @@
     let data = loadState();
     let storageAvailable = true;
     const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); storageAvailable = true; } catch { storageAvailable = false; } };
-    let ui = { screen: "home", stack: [], modal: "", doctorId: 1, escortId: 1, symptom: "膝頭", spoken: false, toastTimer: 0, speech: null, filter: "全部", confirm: false, docQ: "", docG: "all", docR: "all", docLimit: 20, docExpired: false, docSort: "default", userPos: null };
+    let ui = { screen: "home", stack: [], modal: "", doctorId: 1, escortId: 1, symptom: "膝頭", spoken: false, toastTimer: 0, speech: null, filter: "全部", confirm: false, docQ: "", docG: "all", docR: "all", docLimit: 20, docExpired: false, docSort: "default", userPos: null, docPanel: false };
     const $ = (id) => document.getElementById(id);
     const header = $("screen-header");
     const content = $("screen-content");
@@ -9465,7 +9500,8 @@
       headerMarkup(`午安，${data.name}`, "搵醫師、搵陪診員，安全出門睇症。", { badge: "同行 WalkWith", watermark: "同", speak: true, back: false });
       return `${appointmentCard()}<button type="button" class="button large voice-button" data-action="voice"><span class="voice-disc">${icon("mic",28,"#FFFFFF")}</span><span class="copy"><strong>撳住用廣東話講</strong><small>唔使打字，講出邊度唔舒服就得</small></span></button><div class="home-grid">${tile("clinic","自己搵醫師","9,009 位註冊中醫・可按地區搜尋","doctors")}${tile("escort","搵陪診員","全程陪診・安全接送","escort","green")}</div>${navCard("family","家人版・屋企人幫手","代約診所・代付・實時追蹤","family")}${navCard("chat","唔識用？即刻求助","通知家人，請佢哋幫你處理","help",true)}<div class="offline-note">${icon("wifi",17,COLORS.green)}<span>示範資料儲存在此裝置，離線亦可用；不會接駁真實醫療或支付服務。</span></div>`;
     };
-    const doctorCard = (d) => `<button type="button" class="doctor-card" data-action="doctor" data-id="${d.id}" aria-label="查看${esc(d.name)}詳情"><span class="doctor-top"><span class="doctor-symbol">${icon("clinic",28,COLORS.ink2)}</span><span class="doctor-copy"><h3>${esc(d.name)}</h3><span class="doctor-sub">註冊編號 ${regNo(d)}・${REGION_NAME[d.r] || "香港"}</span><span class="status-inline"><span class="status-dot"></span>有效至 ${expLabel(d)}${d.g ? `・${GENDER_NAME[d.g]}醫師` : ""}</span></span></span>${facts([["pin", d.addr]])}</button>`;
+    const doctorCard = (d) => `<button type="button" class="doctor-card" data-action="doctor" data-id="${d.id}" aria-label="查看${esc(d.name)}詳情"><span class="doctor-main"><span class="doctor-name">${esc(d.name)}<em>醫師</em></span><span class="doctor-reg">註冊中醫 ${regNo(d)}・${REGION_NAME[d.r] || "香港"}</span><span class="doctor-reg">有效至 ${expLabel(d)}${d.g ? `・${GENDER_NAME[d.g]}醫師` : "・性別未確定"}</span><span class="doctor-fee">診金以診所為準</span><span class="doctor-access">門口：未提供</span><span class="doctor-stars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i><span>暫無長者評分</span></span><span class="doctor-addr">${esc(d.addr)}</span></span><span class="doctor-go">${icon("chevron", 18, COLORS.muted)}</span></button>`;
+
     const matchesDoctor = (d) => {
       if (!ui.docExpired && d.exp && d.exp < todayNum) return false;
       if (ui.docG !== "all" && String(d.g) !== ui.docG) return false;
@@ -9488,19 +9524,20 @@
       const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
       return 2 * R * Math.asin(Math.sqrt(a));
     };
+    const filterChip = (action, value, label, on) => `<button type="button" class="chip${on ? " selected" : ""}" data-action="${action}" data-value="${value}" aria-pressed="${on}">${on ? icon("check", 15, "#FFFFFF") : ""}<span>${esc(label)}</span></button>`;
     const screenDoctors = () => {
-      headerMarkup("揀一位醫師", "香港註冊中醫名冊，可以按性別、地區和名字搜尋。", { badge: "註冊中醫", watermark: "醫", speak: false });
-      const chip = (action, key, value, label, on) => `<button type="button" class="chip ${on ? "selected" : ""}" data-action="${action}" data-key="${key}" data-value="${value}" aria-pressed="${on}">${on ? icon("check", 16, "#FFFFFF") : ""}${esc(label)}</button>`;
-      const genders = [["all", "全部"], ["1", "女醫師"], ["2", "男醫師"], ["0", "未確定"]];
-      const regions = [["all", "全港"], ["1", "香港島"], ["2", "九龍"], ["3", "新界"]];
-      return `${card(`<div class="field-wrap"><label class="field-label" for="doc-q">搜尋醫師姓名、地址或註冊編號</label><input id="doc-q" class="text-control" type="search" inputmode="search" autocomplete="off" value="${esc(ui.docQ || "")}" placeholder="例如：陳、旺角、004812"></div><div class="filter-label">性別</div><div class="filter-row">${genders.map(([v, l]) => chip("doc-gender", "g", v, l, ui.docG === v)).join("")}</div><div class="filter-label">地區</div><div class="filter-row">${regions.map(([v, l]) => chip("doc-region", "r", v, l, ui.docR === v)).join("")}</div><div class="filter-row" style="margin-top:10px">${chip("doc-tier", "expired", String(ui.docExpired), ui.docExpired ? "包括已過期" : "只看現有註冊", ui.docExpired)}${chip("doc-near", "sort", "near", ui.docSort === "near" ? "已按距離" : "用我位置排序", ui.docSort === "near")}</div>`)}<div class="screen-status" id="doctor-count" aria-live="polite">${doctorMatches().length} 位符合・顯示 ${Math.min(ui.docLimit, doctorMatches().length)} 位</div><div id="doctor-list">${doctorMatches().slice(0, ui.docLimit).map(doctorCard).join("")}</div><div id="doctor-more">${doctorMatches().length > ui.docLimit ? `<button type="button" class="button secondary" data-action="doc-more">載入更多醫師</button>` : ""}</div><p class="small-copy">資料來源：香港中醫藥管理委員會「註冊中醫名冊」撮取 ${doctors.length.toLocaleString("en-HK")} 筆。名冊不含診金及性別，性別按名字常用字推測，只作篩選參考。</p>`;
+      headerMarkup("今日有位", "按情況同路程排", { badge: "註冊中醫", watermark: "醫", speak: false });
+      const total = doctors.length;
+      const shown = doctorMatches().length;
+      const panel = ui.docPanel ? `<div class="filter-panel"><label class="field-label" for="doc-q">搜尋姓名、地址或註冊編號</label><input id="doc-q" class="text-control search-input" type="search" inputmode="search" autocomplete="off" value="${esc(ui.docQ || "")}" placeholder="例如：陳、旺角、004812"><span class="filter-label">性別</span><div class="filter-row">${filterChip("doc-gender", "all", "全部", ui.docG === "all")}${filterChip("doc-gender", "1", "女醫師", ui.docG === "1")}${filterChip("doc-gender", "2", "男醫師", ui.docG === "2")}${filterChip("doc-gender", "0", "未確定", ui.docG === "0")}</div><span class="filter-label">地區</span><div class="filter-row">${filterChip("doc-region", "all", "全港", ui.docR === "all")}${filterChip("doc-region", "1", "香港島", ui.docR === "1")}${filterChip("doc-region", "2", "九龍", ui.docR === "2")}${filterChip("doc-region", "3", "新界", ui.docR === "3")}</div><span class="filter-label">其他</span><div class="filter-row">${filterChip("doc-tier", "expired", ui.docExpired ? "已包括過期" : "只看現有註冊", ui.docExpired)}${filterChip("doc-near", "near", ui.docSort === "near" ? "已按距離排" : "用我位置排", ui.docSort === "near")}${filterChip("doc-reset", "reset", "清除篩選", false)}</div></div>` : "";
+      return `<button type="button" class="filter-bar" data-action="doc-panel" aria-expanded="${Boolean(ui.docPanel)}"><span class="filter-bar-left">${icon("filter", 21, COLORS.ink)}<strong>篩選</strong></span><span class="filter-bar-right">${ui.docPanel ? "收埋篩選" : "撳呢度篩選"}${icon("chevron", 17, COLORS.muted)}</span></button>${panel}<div class="screen-status" id="doctor-count" aria-live="polite">${shown.toLocaleString("en-HK")} 位符合・顯示 ${Math.min(ui.docLimit, shown).toLocaleString("en-HK")} 位（共 ${total.toLocaleString("en-HK")} 筆名冊）</div><div id="doctor-list" class="doctor-list">${doctorMatches().slice(0, ui.docLimit).map(doctorCard).join("")}</div><div id="doctor-more">${shown > ui.docLimit ? `<button type="button" class="button secondary" data-action="doc-more">載入更多醫師</button>` : ""}</div><p class="small-copy">資料來源：香港中醫藥管理委員會《註冊中醫名冊》撮取 ${total.toLocaleString("en-HK")} 筆。名冊沒有診金、服務、門口設施及評分，相關欄位會顯示「以診所為準」或「資料未提供」；性別按名字常用字推測，只作篩選參考。</p>`;
     };
     const renderDoctorList = () => {
       const list = doctorMatches();
       const box = $("doctor-list");
       if (box) box.innerHTML = list.slice(0, ui.docLimit).map(doctorCard).join("") || `<div class="empty-state"><strong>沒有符合的醫師</strong><p>試下清除搜尋字，或改用其他地區。</p><button class="button small secondary" data-action="doc-reset">清除篩選</button></div>`;
       const count = $("doctor-count");
-      if (count) count.textContent = `${list.length} 位符合・顯示 ${Math.min(ui.docLimit, list.length)} 位`;
+      if (count) count.textContent = `${list.length.toLocaleString("en-HK")} 位符合・顯示 ${Math.min(ui.docLimit, list.length).toLocaleString("en-HK")} 位（共 ${doctors.length.toLocaleString("en-HK")} 筆名冊）`;
       const more = $("doctor-more");
       if (more) more.innerHTML = list.length > ui.docLimit ? `<button type="button" class="button secondary" data-action="doc-more">載入更多醫師</button>` : "";
     };
@@ -9511,9 +9548,10 @@
     };
     const screenDetail = () => {
       const d = doctor();
-      headerMarkup(d.name, `${REGION_NAME[d.r] || "香港"}・註冊編號 ${regNo(d)}`, { badge: "註冊中醫", watermark: "診", speak: true });
       const expired = d.exp && d.exp < todayNum;
-      return `${card(`<div class="doctor-top"><span class="doctor-symbol">${icon("clinic",31,COLORS.ink2)}</span><div class="doctor-copy"><h2 class="card-title">${esc(d.name)}</h2><div class="doctor-sub">${REGION_NAME[d.r] || "香港"}${d.g ? `・${GENDER_NAME[d.g]}醫師` : ""}</div><span class="status-inline"><span class="status-dot"></span>${expired ? "註冊已屆滿" : "現有註冊"}・有效至 ${expLabel(d)}</span></div></div>`)}${section("註冊資料", "records")}${card(`<div class="option-line"><span>註冊編號</span><strong>${regNo(d)}</strong></div><div class="option-line"><span>註冊屆滿日期</span><strong>${expLabel(d)}</strong></div><div class="option-line"><span>地區</span><strong>${REGION_NAME[d.r] || "香港"}</strong></div><div class="option-line"><span>性別（按名字推測）</span><strong>${d.g ? GENDER_NAME[d.g] + "醫師" : "未確定"}</strong></div>`)}${section("執業地址", "pin")}${card(`<p class="body-copy">${esc(d.addr)}</p><p class="small-copy">座標 ${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}（街道級配對）</p>`)}<div class="notice">名冊不提供診金、應診時間及診所設施；預約前請先致電診所確認。</div>${btn("預約接載","booking","car","primary","large")}<button class="button secondary" data-action="access">${icon("accessibility",21,COLORS.ink)}<span>查看無障礙示範資料</span></button>`;
+      const fav = (data.favs || []).includes(d.id);
+      headerMarkup(`${d.name} 醫師`, `註冊中醫 ${regNo(d)}`, { badge: "醫師詳情", watermark: "診", speak: true });
+      return `${card(`<div class="detail-fee"><span class="detail-fee-label">診金</span><strong>以診所為準</strong><small>名冊不提供收費資料，預約前請向診所確認</small></div><div class="option-block"><span class="option-label">地址</span><p class="option-body">${esc(d.addr)}</p></div><div class="option-block"><span class="option-label">門口</span><p class="option-body">資料未提供・請致電診所</p></div><div class="option-line"><span>註冊狀況</span><strong>${expired ? "已屆滿" : "現有註冊"}・有效至 ${expLabel(d)}</strong></div>`)}<div class="map-card" role="img" aria-label="診所大約位置：${esc(d.addr)}"><svg class="route-map" viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="420" height="170" fill="#E7E8DD"/><path d="M-20 40H440M-20 96H440M-20 140H440M70-20v220M170-20v220M280-20v220M360-20v220" stroke="#F9F8F1" stroke-width="15"/><path d="M-20 40H440M-20 96H440M-20 140H440M70-20v220M170-20v220M280-20v220M360-20v220" stroke="#D3D3C8" stroke-width="1.1"/><circle cx="250" cy="86" r="12" fill="#A33427" stroke="#fff" stroke-width="4"/><text x="272" y="91" fill="#232C27" font-size="12" font-family="sans-serif">街道級位置</text></svg><span class="map-label">${icon("pin",16,COLORS.red)}${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</span></div><div class="rating-row"><span class="doctor-stars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span class="rating-text">暫無長者評分</span></div>${section("註冊資料", "records")}${card(`<div class="option-line"><span>註冊編號</span><strong>${regNo(d)}</strong></div><div class="option-line"><span>地區</span><strong>${REGION_NAME[d.r] || "香港"}</strong></div><div class="option-line"><span>性別（按名字推測）</span><strong>${d.g ? GENDER_NAME[d.g] + "醫師" : "未確定"}</strong></div>`)}${btn("揀時間預約","booking","calendar","primary","large")}<button type="button" class="button secondary" data-action="toggle-fav" data-id="${d.id}">${icon(fav ? "heart" : "bookmark", 21, COLORS.ink)}<span>${fav ? "已收藏醫師" : "收藏醫師"}</span></button>`;
     };
     const screenAccess = () => {
       const d=doctor(); headerMarkup("門口・無障礙資料", "先看清楚路線和設施。", { badge:"出行資訊", watermark:"路", speak:false });
@@ -9727,11 +9765,21 @@
         case "appointment": go("escortLive"); break;
         case "doctor": ui.doctorId=Number(target.dataset.id)||1; go("detail"); break;
         case "filter": ui.filter=target.dataset.filter||"全部"; renderScreen(); break;
+        case "toggle-fav": {
+          const fid = Number(target.dataset.id) || doctor().id;
+          data.favs = data.favs || [];
+          const at = data.favs.indexOf(fid);
+          if (at >= 0) data.favs.splice(at, 1); else data.favs.push(fid);
+          save(); renderScreen();
+          showToast(at >= 0 ? "已取消收藏。" : "已收藏醫師，資料只留在此裝置。");
+          break;
+        }
+        case "doc-panel": ui.docPanel = !ui.docPanel; renderScreen(); if (ui.docPanel) { const q = $("doc-q"); if (q && window.matchMedia("(min-width: 380px)").matches) q.focus({ preventScroll: true }); } break;
         case "doc-gender": ui.docG = target.dataset.value || "all"; ui.docLimit = 20; renderScreen(); break;
         case "doc-region": ui.docR = target.dataset.value || "all"; ui.docLimit = 20; renderScreen(); break;
         case "doc-tier": ui.docExpired = !ui.docExpired; ui.docLimit = 20; renderScreen(); break;
         case "doc-more": ui.docLimit += 20; renderDoctorList(); break;
-        case "doc-reset": ui.docQ = ""; ui.docG = "all"; ui.docR = "all"; ui.docExpired = false; ui.docLimit = 20; renderScreen(); break;
+        case "doc-reset": ui.docQ = ""; ui.docG = "all"; ui.docR = "all"; ui.docExpired = false; ui.docSort = "default"; ui.docLimit = 20; renderScreen(); break;
         case "doc-near": {
           if (!navigator.geolocation) { showToast("此瀏覽器不支援定位；可以改用名字或地區搜尋。"); break; }
           showToast("正在取得你的位置…");
