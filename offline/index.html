@@ -226,7 +226,9 @@
     .service-choice small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; line-height: 1.4; }
     .rating-scale { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 8px 0; }
     .rating-star { min-width: 48px; min-height: 52px; border: 1px solid var(--line); color: var(--gold); background: var(--card); font-size: 26px; cursor: pointer; }
-    .rating-star.active { border-color: var(--gold); background: var(--gold-wash); }
+    .rating-star.active { border-color: var(--gold); color: #fff; background: var(--gold); }
+
+    .rating-summary { margin: 2px 0 12px; text-align: center; color: var(--muted); font-size: 15px; font-weight: 650; }
     .toast { position: fixed; right: max(16px, calc((100vw - 520px)/2 + 16px)); bottom: calc(78px + var(--safe-bottom)); left: max(16px, calc((100vw - 520px)/2 + 16px)); z-index: 11; width: min(488px,calc(100% - 32px)); margin-inline: auto; transform: translateY(12px); border: 1px solid var(--ink); padding: 12px 14px; color: #fff; background: var(--ink); font-size: 14px; line-height: 1.45; opacity: 0; pointer-events: none; transition: opacity .16s ease, transform .16s ease; }
     .toast.show { transform: translateY(0); opacity: 1; }
     .modal-layer { position: fixed; inset: 0; z-index: 15; display: grid; align-items: end; justify-items: center; padding: 12px 14px calc(12px + var(--safe-bottom)); background: rgba(22,33,29,.6); }
@@ -402,7 +404,7 @@
       ]
     };
     const activeTab = () => ({ home:"home", symptom:"doctors", doctors:"doctors", detail:"doctors", access:"doctors", booking:"doctors", fare:"doctors", trip:"home", fee:"home", receipt:"me", record:"me", my:"me", settings:"me", notifications:"me", ai:"ai", call:"call", escort:"doctors", escortList:"doctors", escortBook:"doctors", escortLive:"home", familyHome:"fHome", familyTrack:"fTrack", familyBook:"fBook", familyReport:"fReport", familyHelp:"fHelp" }[ui.screen] || "home");
-    const isFamily = () => ["familyHome","familyTrack","familyBook","familyReport","familyHelp"].includes(ui.screen);
+    const isFamily = () => ["familyHome","familyTrack","familyBook","familyFare","familyReport","familyHelp"].includes(ui.screen);
     const renderTabs = () => {
       const group = isFamily() ? "family" : "elder";
       const active = activeTab();
@@ -475,7 +477,7 @@
     };
     const screenFamilyTrack = () => {
       headerMarkup("實時追蹤容姨", "由出門到返屋企的進度一目了然。", { tone:"green", badge:"家人版・實時", watermark:"蹤" });
-      return `${card(`<div class="profile-row"><span class="avatar">李</span><span class="profile-copy"><strong>陪診員：李姑娘</strong><small>註冊保健員・懂廣東話</small></span><span class="status-inline"><span class="status-dot"></span>陪診中</span></div>`)}${routeMap()}${card(`<div class="timeline"><div class="timeline-step done"><span class="timeline-marker">${icon("check",14,"#FFFFFF")}</span><span class="timeline-copy"><strong>14:00　已從家中接上容姨</strong><small>同行行程開始</small></span></div><div class="timeline-step current"><span class="timeline-marker"></span><span class="timeline-copy"><strong>14:15　已到達診所</strong><small>陪診員正陪同候診</small></span></div><div class="timeline-step"><span class="timeline-marker"></span><span class="timeline-copy"><strong>診症後　協助取藥</strong><small>完成後安全送回家</small></span></div></div>`)}${btn("打電話給陪診員","sim-call","phone","green")}${btn("查看今日照顧摘要","family-report","records","secondary")}`;
+      return `${card(`<div class="profile-row"><span class="avatar">${esc(who.slice(0,1))}</span><span class="profile-copy"><strong>陪診員：${esc(data.escort?.name || "李姑娘")}</strong><small>${esc(data.escort?.date || "今日")}・註冊保健員・懂廣東話</small></span><span class="status-inline"><span class="status-dot"></span>陪診中</span></div>`)}${routeMap()}${card(`<div class="timeline"><div class="timeline-step done"><span class="timeline-marker">${icon("check",14,"#FFFFFF")}</span><span class="timeline-copy"><strong>14:00　已從家中接上容姨</strong><small>同行行程開始</small></span></div><div class="timeline-step current"><span class="timeline-marker"></span><span class="timeline-copy"><strong>14:15　已到達診所</strong><small>陪診員正陪同候診</small></span></div><div class="timeline-step"><span class="timeline-marker"></span><span class="timeline-copy"><strong>診症後　協助取藥</strong><small>完成後安全送回家</small></span></div></div>`)}${btn("打電話給陪診員","sim-call","phone","green")}${btn("查看今日照顧摘要","family-report","records","secondary")}`;
     };
     const screenFamilyBook = () => {
       headerMarkup("替容姨安排出行", "先選日期和時間，再核對車費。", { tone:"green", badge:"家人版・代約", watermark:"約" });
@@ -501,11 +503,13 @@
     };
     const screenEscortBook = () => {
       const e=escort(); headerMarkup("預約陪診員",`${e.name}・${e.title}`,{badge:"服務預約",watermark:"約"});
-      return `${card(`<h2 class="card-title">服務內容</h2>${facts([["escort",e.skills],["clock","預計 3 小時・${money(e.rate*3)} 起"],["car","可選無障礙車接送"]])}<div class="field-wrap"><label class="field-label" for="escort-date">服務日期</label><select id="escort-date" class="select-control"><option>今日</option><option>聽日</option><option>後日</option></select></div>`)}${btn(`確認示範預約・約 ${money(e.rate*3)} 起`,"escort-confirm","check","primary","large")}<p class="small-copy">只作流程示範，不會通知或預約真實服務人員。</p>`;
+      return `${card(`<h2 class="card-title">服務內容</h2>${facts([["escort",e.skills],["clock",`預計 3 小時・${money(e.rate*3)} 起`],["car","可選無障礙車接送"]])}<div class="field-wrap"><label class="field-label" for="escort-date">服務日期</label><select id="escort-date" class="select-control"><option ${(ui.escortDate||"今日")==="今日"?"selected":""}>今日</option><option ${ui.escortDate==="聽日"?"selected":""}>聽日</option><option ${ui.escortDate==="後日"?"selected":""}>後日</option></select></div>`)}${btn(`確認示範預約・約 ${money(e.rate*3)} 起`,"escort-confirm","check","primary","large")}<p class="small-copy">只作流程示範，不會通知或預約真實服務人員。</p>`;
     };
     const screenEscortLive = () => {
-      headerMarkup("陪診進行中", "李姑娘正陪同看診，家人可查看進度。", { tone:"green", badge:"實時保護中", watermark:"護" });
-      return `${card(`<div class="profile-row"><span class="avatar">李</span><span class="profile-copy"><strong>李姑娘・陪緊你</strong><small>目前位置：陳惠貞醫師診所</small></span></div>${facts([["clock","預計下午 4:00 送容姨返屋企"],["check","已協助取藥・家人已收到進度"]])}`)}${card(`<div class="timeline"><div class="timeline-step done"><span class="timeline-marker">${icon("check",14,"#FFFFFF")}</span><span class="timeline-copy"><strong>已到診所</strong><small>陪同候診中</small></span></div><div class="timeline-step current"><span class="timeline-marker"></span><span class="timeline-copy"><strong>看診及取藥</strong><small>等待完成</small></span></div><div class="timeline-step"><span class="timeline-marker"></span><span class="timeline-copy"><strong>安全送返家中</strong></span></div></div>`)}${btn("打電話給陪診員","sim-call","phone","green")}${btn("睇症完畢・查看費用","fee","coin","primary","large")}`;
+      const who = data.escort?.name || escort().name;
+      const when = data.escort?.date || "今日";
+      headerMarkup("陪診進行中", `${who}正陪同看診（${when}），家人可查看進度。`, { tone:"green", badge:"實時保護中", watermark:"護" });
+      return `${card(`<div class="profile-row"><span class="avatar">${esc(who.slice(0,1))}</span><span class="profile-copy"><strong>${esc(who)}・陪緊你</strong><small>目前位置：陳惠貞醫師診所</small></span></div>${facts([["clock","預計下午 4:00 送容姨返屋企"],["check","已協助取藥・家人已收到進度"]])}`)}${card(`<div class="timeline"><div class="timeline-step done"><span class="timeline-marker">${icon("check",14,"#FFFFFF")}</span><span class="timeline-copy"><strong>已到診所</strong><small>陪同候診中</small></span></div><div class="timeline-step current"><span class="timeline-marker"></span><span class="timeline-copy"><strong>看診及取藥</strong><small>等待完成</small></span></div><div class="timeline-step"><span class="timeline-marker"></span><span class="timeline-copy"><strong>安全送返家中</strong></span></div></div>`)}${btn("打電話給陪診員","sim-call","phone","green")}${btn("睇症完畢・查看費用","fee","coin","primary","large")}`;
     };
     const screenAI = () => {
       headerMarkup("廣東話幫你搵", "講出不舒服的地方，我會先幫你整理。", { tone:"plum", badge:"離線示範助手", watermark:"聽", speak:true });
@@ -539,7 +543,10 @@
     const screenRecordFamily = () => screenFamilyReport();
     const screenReview = () => {
       headerMarkup("今次陪診好嗎？", "你的評價只會保存在本機示範。", { badge:"完成後評價", watermark:"心" });
-      return `${card(`<h2 class="card-title">李姑娘陪診服務</h2><p class="body-copy">今次的接送和陪診安排合適嗎？</p><div class="rating-scale">${[1,2,3,4,5].map(n=>`<button class="rating-star ${data.review===n?"active":""}" aria-label="${n} 星" data-action="rate" data-rating="${n}">★</button>`).join("")}</div><label class="field-label" for="review-note">補充意見（選填）</label><textarea class="text-control" id="review-note" maxlength="200" placeholder="有甚麼想告訴我們？"></textarea>`)}${btn("儲存本機評價","save-review","check","primary","large")}<button class="button secondary" data-action="home">返回首頁</button>`;
+      const chosen = Number(data.review) || 0;
+      const words = ["未選擇", "很差", "麻麻", "一般", "幾好", "好好"];
+      const stars = [1,2,3,4,5].map(n => `<button type="button" class="rating-star${chosen >= n ? " active" : ""}" role="radio" aria-checked="${chosen === n}" aria-label="${n} 星" data-action="rate" data-rating="${n}">★</button>`).join("");
+      return `${card(`<h2 class="card-title">李姑娘陪診服務</h2><p class="body-copy">今次的接送和陪診安排合適嗎？</p><div class="rating-scale" role="radiogroup" aria-label="評分星數">${stars}</div><p class="rating-summary" id="review-summary">${chosen ? `${chosen} 星・${words[chosen]}` : "未選擇星數，撳星星評分"}</p><label class="field-label" for="review-note">補充意見（選填）</label><textarea class="text-control" id="review-note" maxlength="200" placeholder="有甚麼想告訴我們？">${esc(data.reviewNote || "")}</textarea>`)}${btn("儲存本機評價","save-review","check","primary","large")}<button class="button secondary" data-action="home">返回首頁</button>`;
     };
     const renderScreen = () => {
       let markup="";
@@ -639,29 +646,56 @@
         case "filter": ui.filter=target.dataset.filter||"全部"; renderScreen(); break;
         case "symptom": ui.symptom=target.dataset.symptom||"膝頭"; renderScreen(); break;
         case "access": go("access"); break;
-        case "booking": ui.date=$("date-select")?.value||ui.date||"今日"; ui.time=$("time-select")?.value||ui.time||"下午 2:30"; ui.needRamp=$("ramp-select")?.checked??ui.needRamp; go("booking"); break;
+        case "booking": ui.date=$("date-select")?.value||ui.date||"今日"; ui.time=$("time-select")?.value||ui.time||"下午 2:30"; go("booking"); break;
         case "show-fare": ui.date=$("date-select")?.value||ui.date||"今日"; ui.time=$("time-select")?.value||ui.time||"下午 2:30"; ui.needRamp=ui.needRamp!==false; go("fare"); break;
         case "family-fare": ui.date=$("family-date")?.value||"今日"; ui.time=$("family-time")?.value||"下午 2:30"; go("familyFare"); break;
         case "confirm-ride": {
+          const inFamily = isFamily();
           data.ride={date:ui.date||"今日",time:ui.time||"下午 2:30",status:"on-the-way",doctorId:ui.doctorId};
-          data.appointment={date:data.ride.date,time:data.ride.time}; save(); go("trip"); showToast("示範行程已建立；沒有連接車隊或網絡。"); break;
+          data.appointment={date:data.ride.date,time:data.ride.time}; save();
+          if (inFamily) { go("familyTrack"); showToast("示範代約已建立；家人版可追蹤進度。"); }
+          else { go("trip"); showToast("示範行程已建立；沒有連接車隊或網絡。"); }
+          break;
         }
         case "arrived": if(data.ride){data.ride.status="arrived";save();} go("trip"); showToast("已更新為到達・安全示範狀態。"); break;
         case "fee": go("fee"); break;
         case "pay": data.paid=true; save(); if(isFamily()) go("familyReport"); else go("receipt"); showToast("本機付款流程示範已完成；沒有扣款。"); break;
         case "receipt": go("receipt"); break;
-        case "review": data.review=0; go("review"); break;
-        case "rate": data.review=Number(target.dataset.rating)||0; renderScreen(); break;
-        case "save-review": save(); showToast(data.review?`已儲存 ${data.review} 星本機示範評價。`:"先選擇星數，再儲存評價。"); break;
+        case "review": go("review"); break;
+        case "rate": {
+          data.review = Number(target.dataset.rating) || 0; save();
+          const words = ["未選擇", "很差", "麻麻", "一般", "幾好", "好好"];
+          document.querySelectorAll(".rating-star").forEach((star) => {
+            const n = Number(star.dataset.rating) || 0;
+            star.classList.toggle("active", n <= data.review);
+            star.setAttribute("aria-checked", String(n === data.review));
+          });
+          const summary = $("review-summary");
+          if (summary) summary.textContent = data.review ? `${data.review} 星・${words[data.review]}` : "未選擇星數，撳星星評分";
+          break;
+        }
+        case "save-review": {
+          if (!data.review) { showToast("先揀星數，再儲存評價。"); break; }
+          data.reviewNote = ($("review-note")?.value || "").trim();
+          save(); showToast(`已儲存 ${data.review} 星本機示範評價。`);
+          break;
+        }
         case "escort-list": ui.serviceType=target.dataset.type||"上門接送・陪睇症"; go("escortList"); break;
         case "escort-person": ui.escortId=Number(target.dataset.id)||1; go("escortBook"); break;
-        case "escort-confirm": data.appointment=data.appointment||{date:"今日",time:"下午 2:30"}; save(); go("escortLive"); showToast("陪診預約示範已完成；沒有聯絡真實服務人員。"); break;
+        case "escort-confirm": {
+          const chosenDate = $("escort-date")?.value || ui.escortDate || "今日";
+          ui.escortDate = chosenDate;
+          data.escort = { id: ui.escortId, name: escort().name, date: chosenDate, time: "下午 2:30" };
+          data.appointment = data.appointment || { date: chosenDate, time: "下午 2:30" };
+          save(); go("escortLive"); showToast(`示範陪診預約（${escort().name}・${chosenDate}）已完成；沒有聯絡真實服務人員。`);
+          break;
+        }
         case "sim-call": showToast(`離線示範：沒有撥出電話${target.dataset.who?`（${target.dataset.who}）`:""}。`); break;
         case "notify-family": showToast("已在本機更新行程狀態；沒有傳送網絡訊息。"); break;
         case "switch-elder": ui.stack=[]; go("home"); break;
         case "send-help": {
           const step=$("help-step")?.value||"其他"; const note=$("help-note")?.value?.trim()||"我在使用 App 時需要幫忙。";
-          data.help.unshift({step,message:note,time:"剛剛",done:false}); save(); ui.stack=[]; go("familyHelp"); showToast("已建立本機示範求助，家人版可查看。"); break;
+          data.help.unshift({step,message:note,time:"剛剛",done:false}); save(); ui.stack=[]; go("home"); showToast("已送出本機示範求助；家人版可查看。"); break;
         }
         case "mock-help": data.help.unshift({step:"叫不到車時卡住",message:"容姨在預約流程遇到問題，請家人聯絡。",time:"剛剛",done:false}); save(); renderScreen(); showToast("已建立一則本機示範求助。"); break;
         case "resolve-help": { const idx=Number(target.dataset.index); if(data.help[idx]) data.help[idx].done=true; save(); renderScreen(); showToast("已標記本機示範求助為處理完成。"); break; }
@@ -676,7 +710,6 @@
         case "voice": startVoice(); break;
         case "stop-voice": try{ui.speech?.stop();}catch{} ui.speech=null; closeModal(); break;
         case "close-modal": closeModal(); break;
-        case "close-modal": closeModal(); break;
       }
     });
     function sendAI(){
@@ -690,6 +723,8 @@
       if(event.target.id==="time-select") ui.time=event.target.value;
       if(event.target.id==="family-date") ui.date=event.target.value;
       if(event.target.id==="family-time") ui.time=event.target.value;
+      if(event.target.id==="escort-date") ui.escortDate=event.target.value;
+      if(event.target.id==="review-note") ui.reviewNote=event.target.value;
     });
     modalLayer.addEventListener("click",(event)=>{if(event.target===modalLayer)closeModal();});
     document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){if(!modalLayer.hidden)closeModal();else back();}});

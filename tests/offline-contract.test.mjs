@@ -80,3 +80,20 @@ test("icons are bundled PNG assets, not hand-drawn inline SVG", () => {
   const pngs = (html.match(/data:image\/png;base64,/g) || []).length;
   assert.ok(pngs >= 30, `expected at least 30 bundled PNG icons, found ${pngs}`);
 });
+
+test("star rating fills up to the chosen value and is saved", () => {
+  assert.match(html, /chosen >= n \? " active" : ""/, "stars must fill cumulatively");
+  assert.match(html, /id="review-summary"/, "the chosen rating must be echoed as text");
+  assert.match(html, /case "rate": \{[\s\S]{0,400}save\(\)/, "choosing a star must persist immediately");
+  assert.doesNotMatch(html, /case "review": data\.review=0/, "opening the review screen must not wipe the rating");
+  assert.match(html, /case "save-review": \{[\s\S]{0,200}if \(!data\.review\)/, "saving without a rating must be refused");
+});
+
+test("family and escort choices stay in their own flow", () => {
+  const isFamily = html.match(/const isFamily = \(\) => \[([^\]]*)\]/)?.[1] || "";
+  assert.ok(isFamily.includes('"familyFare"'), "familyFare must count as a family screen");
+  assert.match(html, /if \(inFamily\) \{ go\("familyTrack"\)/, "family confirm must return to family tracking");
+  assert.match(html, /const chosenDate = \$\("escort-date"\)/, "escort confirmation must read the chosen date");
+  assert.doesNotMatch(html, /"預計 3 小時・\$\{money/, "no un-interpolated template expression may reach the screen");
+});
+
