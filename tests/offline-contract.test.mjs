@@ -115,3 +115,17 @@ test("the big-text setting actually enlarges body copy", () => {
   assert.match(html, /html\.big-text \.body-copy/, "body copy must be scaled when big text is on");
 });
 
+test("the government register is embedded and filterable", () => {
+  const m = html.match(/const DOC_RAW = `([\s\S]*?)`;/);
+  assert.ok(m, "the register blob must be embedded");
+  const rows = m[1].split("\n");
+  assert.equal(rows.length, 9009, `expected 9009 register rows, found ${rows.length}`);
+  assert.ok(rows.every((r) => r.split("|").length === 8), "every row must have 8 fields");
+  assert.match(html, /case "doc-gender":/, "gender chips must be handled");
+  assert.match(html, /case "doc-region":/, "region chips must be handled");
+  assert.match(html, /id="doc-q"/, "a search field must exist");
+  assert.match(html, /case "doc-more": \{?\s*ui\.docLimit \+= 20/, "results must paginate");
+  assert.match(html, /ui\.docG !== "all" && String\(d\.g\) !== ui\.docG/, "the gender filter must actually filter");
+  assert.doesNotMatch(html, /陳惠貞醫師診所/, "no stale demo doctor may remain in the UI");
+});
+
