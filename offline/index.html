@@ -241,6 +241,21 @@
     .text-control::placeholder { color: #62685F; opacity: 1; }
     textarea.text-control { min-height: 104px; resize: vertical; line-height: 1.6; }
     .map-card { position: relative; flex: none; overflow: hidden; border: 1px solid #CAC8BA; background: #E3E4D9; }
+    .map-viewport { position: relative; overflow: hidden; height: 196px; background: #E7E8DD; touch-action: none; }
+    .map-stage { position: absolute; width: 768px; height: 768px; will-change: left, top; }
+    .map-stage img { position: absolute; width: 256px; height: 256px; user-select: none; -webkit-user-drag: none; }
+    .map-pin { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border: 4px solid #fff; border-radius: 50%; background: var(--red); box-shadow: 0 1px 5px rgba(22,33,29,.45); }
+    .map-attrib { position: absolute; right: 3px; bottom: 2px; padding: 1px 5px; color: #3C443C; background: rgba(250,248,242,.82); font-size: 10px; line-height: 1.5; }
+    .map-expand { position: absolute; top: 10px; right: 10px; display: inline-flex; min-height: 38px; align-items: center; gap: 5px; border: 1px solid var(--line); border-bottom: 3px solid var(--sage-dark); padding: 7px 11px; color: var(--ink); background: rgba(250,248,242,.96); font-size: 13px; font-weight: 750; cursor: pointer; }
+    .map-note { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; color: #6B4A08; background: rgba(251,241,218,.95); border: 1px solid #E0C48A; font-size: 11px; font-weight: 700; }
+    .map-layer { position: fixed; inset: 0; z-index: 24; display: grid; justify-items: center; background: var(--paper); }
+    .map-layer[hidden] { display: none; }
+    .map-overlay { display: flex; width: min(100%, 520px); height: 100dvh; flex-direction: column; background: var(--paper); }
+    .map-overlay-head { flex: none; padding: calc(14px + var(--safe-top)) 20px 13px; color: #fff; background: var(--ink); }
+    .map-overlay-head h2 { margin: 0; font: 900 22px/1.3 var(--serif); }
+    .map-overlay-head p { margin: 5px 0 0; color: var(--header-muted, #C3CBC5); font-size: 13px; line-height: 1.45; }
+    .map-viewport-full { flex: 1 1 auto; height: auto; }
+    .map-close { flex: none; min-height: 62px; margin: 12px 20px calc(14px + var(--safe-bottom)); border: 0; border-bottom: 7px solid var(--red-dark); padding: 12px; color: #fff; background: var(--red); font-size: 18px; font-weight: 800; cursor: pointer; }
     .route-map { display: block; width: 100%; height: 194px; }
     .map-label { position: absolute; right: 12px; bottom: 11px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); padding: 6px 9px; color: var(--ink); background: rgba(250,248,242,.96); font-size: 12px; }
     .driver-panel { display: grid; gap: 6px; border: 1px solid var(--line); padding: 17px; background: var(--card); text-align: center; }
@@ -363,6 +378,9 @@
     <nav class="tabbar" id="tabbar" aria-label="主要功能"></nav>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="map-layer" id="map-layer" hidden>
+    <section class="map-overlay" id="map-overlay" role="dialog" aria-modal="true" aria-label="地圖"></section>
+  </div>
   <div class="modal-layer" id="modal-layer" hidden>
     <section class="modal-sheet" id="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title"></section>
   </div>
@@ -9495,6 +9513,75 @@
       }).join("");
       tabbar.setAttribute("aria-label", group === "family" ? "家人版主要功能" : "長者版主要功能");
     };
+
+    // ---------- real map (OpenStreetMap tiles via CARTO, online only) ----------
+    const MAP_ATTRIB = "© Esri · HERE · Garmin · OSM";
+    const mapTileUrl = (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
+    const mapProject = (lat, lng, z) => {
+      const n = 2 ** z;
+      const fx = ((lng + 180) / 360) * n;
+      const rad = (lat * Math.PI) / 180;
+      const fy = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n;
+      return { fx, fy };
+    };
+    const sketchSvg = (label) => `<svg class="route-map" viewBox="0 0 420 194" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="420" height="194" fill="#E7E8DD"/><path d="M-20 38H440M-20 90H440M-20 144H440M58-20v240M150-20v240M264-20v240M356-20v240" stroke="#F9F8F1" stroke-width="16"/><path d="M-20 38H440M-20 90H440M-20 144H440M58-20v240M150-20v240M264-20v240M356-20v240" stroke="#D3D3C8" stroke-width="1.1"/><circle cx="240" cy="96" r="11" fill="#A33427" stroke="#fff" stroke-width="4"/><text x="258" y="101" fill="#232C27" font-size="12" font-family="sans-serif">${esc(label || "診所位置")}</text></svg>`;
+    const paintSketch = (el, label) => {
+      el.innerHTML = `${sketchSvg(label)}<span class="map-note">離線／未載入：示範路線圖</span>`;
+    };
+    const paintMap = (el) => {
+      const lat = Number(el.dataset.lat), lng = Number(el.dataset.lng), zoom = Number(el.dataset.zoom) || 16;
+      const label = el.dataset.label || "";
+      if (navigator.onLine === false || el.dataset.forceSketch === "1") { paintSketch(el, label); return; }
+      const w = el.clientWidth || 340, h = el.clientHeight || 196;
+      const { fx, fy } = mapProject(lat, lng, zoom);
+      const cx = Math.floor(fx), cy = Math.floor(fy);
+      const px = (fx - cx) * 256, py = (fy - cy) * 256;
+      let tiles = "";
+      for (let dx = -1; dx <= 1; dx += 1) {
+        for (let dy = -1; dy <= 1; dy += 1) {
+          tiles += `<img class="map-tile" src="${mapTileUrl(zoom, cx + dx, cy + dy)}" style="left:${dx * 256}px;top:${dy * 256}px" alt="" draggable="false">`;
+        }
+      }
+      el.innerHTML = `<div class="map-stage" style="left:${Math.round(w / 2 - px)}px;top:${Math.round(h / 2 - py)}px">${tiles}</div><span class="map-pin" aria-hidden="true"></span><span class="map-attrib">${MAP_ATTRIB}</span>`;
+      const probe = el.querySelector("img");
+      if (probe) probe.addEventListener("error", () => paintSketch(el, label), { once: true });
+      if (el.dataset.drag === "1") enableMapDrag(el);
+    };
+    const enableMapDrag = (el) => {
+      let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+      el.addEventListener("pointerdown", (event) => {
+        const stage = el.querySelector(".map-stage");
+        if (!stage) return;
+        dragging = true; sx = event.clientX; sy = event.clientY;
+        sl = parseFloat(stage.style.left); st = parseFloat(stage.style.top);
+        try { el.setPointerCapture(event.pointerId); } catch {}
+        el.classList.add("dragging");
+      });
+      el.addEventListener("pointermove", (event) => {
+        if (!dragging) return;
+        const stage = el.querySelector(".map-stage");
+        if (!stage) return;
+        stage.style.left = `${sl + event.clientX - sx}px`;
+        stage.style.top = `${st + event.clientY - sy}px`;
+      });
+      const stop = () => { dragging = false; el.classList.remove("dragging"); };
+      el.addEventListener("pointerup", stop);
+      el.addEventListener("pointercancel", stop);
+      el.addEventListener("pointerleave", stop);
+    };
+    const initMaps = () => {
+      document.querySelectorAll(".map-viewport:not([data-ready])").forEach((el) => {
+        el.dataset.ready = "1";
+        paintMap(el);
+      });
+    };
+    const openMapOverlay = (lat, lng, title, sub) => {
+      const layer = $("map-layer"), box = $("map-overlay");
+      box.innerHTML = `<div class="map-overlay-head"><h2>${esc(title)}</h2><p>${esc(sub)}・手指可四向拖動地圖</p></div><div class="map-viewport map-viewport-full" data-lat="${lat}" data-lng="${lng}" data-zoom="17" data-drag="1" data-label="${esc(title)}"></div><button type="button" class="map-close" data-action="map-close">關閉地圖</button>`;
+      layer.hidden = false;
+      requestAnimationFrame(() => initMaps());
+    };
+    const closeMapOverlay = () => { $("map-layer").hidden = true; $("map-overlay").innerHTML = ""; };
     const appointmentCard = () => `<button class="home-appointment" type="button" data-action="appointment"><span>${icon("calendar",27,COLORS.gold)}</span><span class="copy"><strong>${data.appointment ? `${esc(data.appointment.date)} ${esc(data.appointment.time)}　${esc(bookedDoctor().name)}` : `今日 2:30　${esc(bookedDoctor().name)}`}</strong><span>${data.appointment ? "預約已確認・查看進度" : "李姑娘陪診中・查看陪診進度"}</span></span>${icon("chevron",20,COLORS.gold)}</button>`;
     const screenHome = () => {
       headerMarkup(`午安，${data.name}`, "搵醫師、搵陪診員，安全出門睇症。", { badge: "同行 WalkWith", watermark: "同", speak: true, back: false });
@@ -9551,7 +9638,7 @@
       const expired = d.exp && d.exp < todayNum;
       const fav = (data.favs || []).includes(d.id);
       headerMarkup(`${d.name} 醫師`, `註冊中醫 ${regNo(d)}`, { badge: "醫師詳情", watermark: "診", speak: true });
-      return `${card(`<div class="detail-fee"><span class="detail-fee-label">診金</span><strong>以診所為準</strong><small>名冊不提供收費資料，預約前請向診所確認</small></div><div class="option-block"><span class="option-label">地址</span><p class="option-body">${esc(d.addr)}</p></div><div class="option-block"><span class="option-label">門口</span><p class="option-body">資料未提供・請致電診所</p></div><div class="option-line"><span>註冊狀況</span><strong>${expired ? "已屆滿" : "現有註冊"}・有效至 ${expLabel(d)}</strong></div>`)}<div class="map-card" role="img" aria-label="診所大約位置：${esc(d.addr)}"><svg class="route-map" viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="420" height="170" fill="#E7E8DD"/><path d="M-20 40H440M-20 96H440M-20 140H440M70-20v220M170-20v220M280-20v220M360-20v220" stroke="#F9F8F1" stroke-width="15"/><path d="M-20 40H440M-20 96H440M-20 140H440M70-20v220M170-20v220M280-20v220M360-20v220" stroke="#D3D3C8" stroke-width="1.1"/><circle cx="250" cy="86" r="12" fill="#A33427" stroke="#fff" stroke-width="4"/><text x="272" y="91" fill="#232C27" font-size="12" font-family="sans-serif">街道級位置</text></svg><span class="map-label">${icon("pin",16,COLORS.red)}${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</span></div><div class="rating-row"><span class="doctor-stars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span class="rating-text">暫無長者評分</span></div>${section("註冊資料", "records")}${card(`<div class="option-line"><span>註冊編號</span><strong>${regNo(d)}</strong></div><div class="option-line"><span>地區</span><strong>${REGION_NAME[d.r] || "香港"}</strong></div><div class="option-line"><span>性別（按名字推測）</span><strong>${d.g ? GENDER_NAME[d.g] + "醫師" : "未確定"}</strong></div>`)}${btn("揀時間預約","booking","calendar","primary","large")}<button type="button" class="button secondary" data-action="toggle-fav" data-id="${d.id}">${icon(fav ? "heart" : "bookmark", 21, COLORS.ink)}<span>${fav ? "已收藏醫師" : "收藏醫師"}</span></button>`;
+      return `${card(`<div class="detail-fee"><span class="detail-fee-label">診金</span><strong>以診所為準</strong><small>名冊不提供收費資料，預約前請向診所確認</small></div><div class="option-block"><span class="option-label">地址</span><p class="option-body">${esc(d.addr)}</p></div><div class="option-block"><span class="option-label">門口</span><p class="option-body">資料未提供・請致電診所</p></div><div class="option-line"><span>註冊狀況</span><strong>${expired ? "已屆滿" : "現有註冊"}・有效至 ${expLabel(d)}</strong></div>`)}<div class="map-card"><div class="map-viewport" data-lat="${d.lat}" data-lng="${d.lng}" data-zoom="16" data-label="${esc(d.name)}診所"></div><button type="button" class="map-expand" data-action="map-open" data-lat="${d.lat}" data-lng="${d.lng}" data-title="${esc(d.name)}診所" data-sub="${esc(d.addr)}">放大全屏 ↗</button></div><div class="rating-row"><span class="doctor-stars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span class="rating-text">暫無長者評分</span></div>${section("註冊資料", "records")}${card(`<div class="option-line"><span>註冊編號</span><strong>${regNo(d)}</strong></div><div class="option-line"><span>地區</span><strong>${REGION_NAME[d.r] || "香港"}</strong></div><div class="option-line"><span>性別（按名字推測）</span><strong>${d.g ? GENDER_NAME[d.g] + "醫師" : "未確定"}</strong></div>`)}${btn("揀時間預約","booking","calendar","primary","large")}<button type="button" class="button secondary" data-action="toggle-fav" data-id="${d.id}">${icon(fav ? "heart" : "bookmark", 21, COLORS.ink)}<span>${fav ? "已收藏醫師" : "收藏醫師"}</span></button>`;
     };
     const screenAccess = () => {
       const d=doctor(); headerMarkup("門口・無障礙資料", "先看清楚路線和設施。", { badge:"出行資訊", watermark:"路", speak:false });
@@ -9567,7 +9654,10 @@
       headerMarkup("確認前先睇車費",`${ui.date||"今日"} ${ui.time||"下午 2:30"}・${d.name}`,{ badge:"車費明細", watermark:"費", speak:false });
       return `${card(`<div class="money-row"><span class="label">診金估算</span><strong class="money">${money(consult)}</strong></div><div class="money-row"><span class="label">藥費估算</span><strong class="money">${money(meds)}</strong></div><div class="money-row"><span class="label">無障礙車來回</span><strong class="money">${money(ride)}</strong></div><div class="money-row total"><span class="label">合共參考</span><strong class="money-accent">${money(total(consult,meds,ride))}</strong></div><p class="small-copy">金額為示範估算，實際診金及藥費以診所為準。未確認前不會安排車輛。</p>`)}<div class="notice gold">你而家仲未叫車。確認後會顯示本機示範的司機和車牌資料。</div><button type="button" class="button primary large" data-action="confirm-ride">${icon("check",26,"#FFFFFF")}<span>好，幫我預約並安排車</span></button><button class="button secondary" data-action="back">返回修改時間</button>`;
     };
-    const routeMap = () => `<div class="map-card" role="img" aria-label="示範路線：九龍城屋邨至${esc(bookedDoctor().name)}診所"><svg class="route-map" viewBox="0 0 420 194" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="420" height="194" fill="#E7E8DD"/><path d="M-20 38H440M-20 88H440M-20 143H440M55-20v240M141-20v240M251-20v240M356-20v240" stroke="#F9F8F1" stroke-width="17"/><path d="M-20 38H440M-20 88H440M-20 143H440M55-20v240M141-20v240M251-20v240M356-20v240" stroke="#D3D3C8" stroke-width="1.2"/><path d="M74 150c26-3 41-43 75-44 27 0 30 23 54 18 34-7 28-68 66-70 25-2 33 11 64 7" fill="none" stroke="#A33427" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 0"/><circle cx="74" cy="150" r="11" fill="#2B6047" stroke="#fff" stroke-width="4"/><circle cx="333" cy="61" r="12" fill="#A33427" stroke="#fff" stroke-width="4"/><text x="24" y="177" fill="#232C27" font-size="12" font-family="sans-serif">屋企附近</text><text x="274" y="38" fill="#232C27" font-size="12" font-family="sans-serif">診所門口</text></svg><span class="map-label">${icon("pin",16,COLORS.red)}示範路線・不使用網絡地圖</span></div><div class="driver-panel"><span class="eyebrow">示範車輛・已安排</span><span class="license-plate">WB 2486</span><strong>司機：陳先生</strong><span class="small-copy">約 12 分鐘到達・車輛有輪椅斜板</span></div>`;
+    const routeMap = () => {
+      const d = bookedDoctor();
+      return `<div class="map-card"><div class="map-viewport" data-lat="${d.lat}" data-lng="${d.lng}" data-zoom="16" data-label="${esc(d.name)}診所"></div><button type="button" class="map-expand" data-action="map-open" data-lat="${d.lat}" data-lng="${d.lng}" data-title="${esc(d.name)}診所" data-sub="${esc(d.addr)}">放大全屏 ↗</button></div>`;
+    };
     const screenTrip = () => {
       const r=data.ride; headerMarkup(r?.status==="arrived"?"已安全到達":"車已安排",`${r?.date||"今日"} ${r?.time||"下午 2:30"}・${esc(bookedDoctor().name)}診所`,{ badge:"出行中", badgeTone:r?.status==="arrived"?"green":"red", watermark:"行", speak:false });
       const steps=[ ["14:00","車輛已安排","示範預約已確認"],["14:12","司機已出發","車牌 WB 2486"],["14:24","到達診所","診所門口平坦・有人協助"] ];
@@ -9706,6 +9796,7 @@
       content.classList.toggle("has-tabs", true);
       renderTabs();
       if(ui.screen==="ai") renderChatLog();
+      initMaps();
       if(ui.screen==="settings") {
         const s=content.querySelector(".screen-status"); if(s) s.textContent=storageAvailable?"此瀏覽器支援本機儲存。":"此模式暫不支援持久儲存；關閉頁面後資料可能清除。";
       }
@@ -9774,6 +9865,8 @@
           showToast(at >= 0 ? "已取消收藏。" : "已收藏醫師，資料只留在此裝置。");
           break;
         }
+        case "map-open": openMapOverlay(Number(target.dataset.lat), Number(target.dataset.lng), target.dataset.title || "診所位置", target.dataset.sub || ""); break;
+        case "map-close": closeMapOverlay(); break;
         case "doc-panel": ui.docPanel = !ui.docPanel; renderScreen(); if (ui.docPanel) { const q = $("doc-q"); if (q && window.matchMedia("(min-width: 380px)").matches) q.focus({ preventScroll: true }); } break;
         case "doc-gender": ui.docG = target.dataset.value || "all"; ui.docLimit = 20; renderScreen(); break;
         case "doc-region": ui.docR = target.dataset.value || "all"; ui.docLimit = 20; renderScreen(); break;
@@ -9880,7 +9973,7 @@
       if(event.target.id==="review-note") ui.reviewNote=event.target.value;
     });
     modalLayer.addEventListener("click",(event)=>{if(event.target===modalLayer)closeModal();});
-    document.addEventListener("keydown",(event)=>{if(event.key==="Escape"){if(!modalLayer.hidden)closeModal();else back();}});
+    document.addEventListener("keydown",(event)=>{if(event.key!=="Escape")return;if(!$("map-layer").hidden)closeMapOverlay();else if(!modalLayer.hidden)closeModal();else back();});
     window.addEventListener("storage",(event)=>{if(event.key===STORE_KEY){data=loadState();renderScreen();}});
     renderScreen();
   })();

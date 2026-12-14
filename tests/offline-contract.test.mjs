@@ -139,3 +139,14 @@ test("doctor cards share one fixed height and a filter bar opens the filters", (
   assert.doesNotMatch(html, /\.filter-label \{ margin: 2px 0 -4px/, "no negative margins that make filter text collide");
 });
 
+test("the map is real when online and falls back to a sketch offline", () => {
+  assert.match(html, /const mapTileUrl = \(z, x, y\) =>/, "tiles must be built at runtime, not hard-coded in markup");
+  assert.match(html, /navigator\.onLine === false/, "the map must check connectivity first");
+  assert.match(html, /class="map-note">離線／未載入/, "an offline sketch notice must exist");
+  assert.match(html, /paintSketch/, "a sketch fallback must be rendered");
+  assert.match(html, /© Esri/, "tile attribution is required");
+  assert.match(html, /data-action="map-open"[\s\S]{0,260}放大全屏/, "the expand button from the design must exist");
+  assert.match(html, /data-action="map-close">關閉地圖/, "the full-screen overlay needs its close button");
+  assert.match(html, /enableMapDrag/, "the full-screen map must be draggable");
+});
+
