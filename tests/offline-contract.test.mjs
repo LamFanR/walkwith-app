@@ -97,3 +97,21 @@ test("family and escort choices stay in their own flow", () => {
   assert.doesNotMatch(html, /"預計 3 小時・\$\{money/, "no un-interpolated template expression may reach the screen");
 });
 
+test("the whole journey follows the doctor and escort that were chosen", () => {
+  assert.match(html, /const bookedDoctor = \(\)/, "a bookedDoctor helper must exist");
+  assert.match(html, /data\.appointment=\{[^}]*doctorId/, "the appointment must remember the doctor");
+  const literal = (html.match(/陳惠貞醫師/g) || []).length;
+  assert.ok(literal <= 2, `doctor name must not be hard-coded outside the seed/contacts (found ${literal})`);
+});
+
+test("family help inbox is reachable and the escort screen has an empty state", () => {
+  assert.match(html, /"family-help":"familyHelp"/, "the family help card must route somewhere");
+  assert.match(html, /case "family-help":/, "the family help action must be handled");
+  assert.match(html, /if \(!data\.escort\) \{[\s\S]{0,200}未有陪診預約/, "escort live must not fake a visit before booking");
+});
+
+test("the big-text setting actually enlarges body copy", () => {
+  assert.match(html, /classList\.toggle\("big-text"/, "the big-text flag must reach the document");
+  assert.match(html, /html\.big-text \.body-copy/, "body copy must be scaled when big text is on");
+});
+
