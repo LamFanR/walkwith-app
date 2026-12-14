@@ -62,3 +62,21 @@ test("React Native tabs and buttons render the shared line-icon component", () =
   assert.match(button, /<Icon\b/);
   assert.doesNotMatch(tabs, /<Text[^>]*>\s*\{tab\.glyph\}/);
 });
+
+test("only the AI tab is the raised red centre button", () => {
+  const start = html.indexOf("const tabDef");
+  const end = html.indexOf("const activeTab");
+  assert.ok(start > 0 && end > start, "tabDef block must exist");
+  const block = html.slice(start, end);
+  const centreEntries = [...block.matchAll(/key:\s*"([a-zA-Z]+)"[^}]*center:\s*true/g)].map((m) => m[1]);
+  assert.deepEqual(centreEntries, ["ai", "fHelp"], "only AI (elder) and 求助 (family) may be the centre button");
+  assert.doesNotMatch(block, /key:\s*"call"[^}]*center:/, "the 打電話 tab must not be a centre circle");
+  assert.match(block, /key:\s*"call"[^}]*green:\s*true/, "the 打電話 tab must use the green pill");
+});
+
+test("icons are bundled PNG assets, not hand-drawn inline SVG", () => {
+  assert.match(html, /data:image\/png;base64,/);
+  assert.doesNotMatch(html, /viewBox="0 0 24 24"[\s\S]{0,120}<path/, "no hand-drawn 24px icon paths should remain");
+  const pngs = (html.match(/data:image\/png;base64,/g) || []).length;
+  assert.ok(pngs >= 30, `expected at least 30 bundled PNG icons, found ${pngs}`);
+});
