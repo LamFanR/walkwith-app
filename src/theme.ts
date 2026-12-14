@@ -1,10 +1,10 @@
 /**
- * WalkWith 同行 — v16 Complete Design System tokens.
- * Extracted from WalkWith v16.fig.
+ * WalkWith 同行 — v4 Complete Design System tokens.
+ * Extracted from WalkWith v4.fig.
  */
 
 export const colors = {
-  // Brand & Header Surfaces (WalkWith v17 print system)
+  // Brand & Header Surfaces (WalkWith v4 print system)
   ink: "#16211D",
   deepGreen: "#1D3C2F",
   primaryGreen: "#2B6047",

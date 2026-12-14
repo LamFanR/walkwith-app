@@ -1,4 +1,4 @@
-# 同行 WalkWith — 長者中醫出行與陪診 App (v17)
+# 同行 WalkWith — 長者中醫出行與陪診 App (v4)
 
 ## ⬇️ 手機測試：一按即下載
 
@@ -17,10 +17,10 @@
 |---|---|---|
 | 手機離線測試版 | [`offline/index.html`](./offline/index.html) | 單一 HTML、零外部資源，長者版＋家人版全流程可試 |
 | 下載頁 | [`index.html`](./index.html) | GitHub Pages 首頁，一按下載 |
-| Expo / React Native 原始碼 | `App.tsx`、`src/` | v17 Print Design System，28 個畫面 |
+| Expo / React Native 原始碼 | `App.tsx`、`src/` | v4 Print Design System，28 個畫面 |
 | 設計 token | [`src/theme.ts`](./src/theme.ts) | ink `#16211D`、paper `#EDEAE1`、card `#FAF8F2`、vermilion `#A33427`；按鈕 96px＋8px slab、資料列 84px |
 | 共用線條圖示 | [`src/ui/WalkWithIcon.tsx`](./src/ui/WalkWithIcon.tsx) | 32 個 24×24 SVG 圖示，已接入 `Btn` 與 `TabBar` |
-| 契約測試 | [`tests/offline-contract.test.mjs`](./tests/offline-contract.test.mjs) | 6 項測試：離線零外部依賴、流程齊全、車費先確認、v17 token、圖示整合 |
+| 契約測試 | [`tests/offline-contract.test.mjs`](./tests/offline-contract.test.mjs) | 6 項測試：離線零外部依賴、流程齊全、車費先確認、v4 token、圖示整合 |
 
 ## 離線測試版包含什麼
 
@@ -48,4 +48,4 @@ npx expo start
 介面圖示採用 **Google Material Symbols（Outlined）** 官方 PNG 圖示，以 CSS mask 方式在單一 HTML 內嵌（base64），因此保持零外部請求、離線可用。
 授權：Apache License 2.0 — <https://github.com/google/material-design-icons>
 
-底部常駐欄依 v17 設計稿：**只有「AI助手」是紅色圓形主按鈕**，「打電話」用淺綠色圓角方塊，「首頁」選中時用淺粉紅圓角方塊，其餘為無底色線性圖示。
+底部常駐欄依 v4 設計稿：**只有「AI助手」是紅色圓形主按鈕**，「打電話」用淺綠色圓角方塊，「首頁」選中時用淺粉紅圓角方塊，其餘為無底色線性圖示。

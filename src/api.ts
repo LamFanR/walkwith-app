@@ -1,10 +1,10 @@
 /**
- * Self-contained local WalkWith v16 API for standalone prototype APK.
+ * Self-contained local WalkWith v4 API for standalone prototype APK.
  * Includes full Elder Core, Escort (H1–H4), Family Edition (FM1–FM5),
  * WhatsApp Help (E1–E6), AI Assistant & Quick Call (AI1–AI3), and Notifications.
  */
 
-export const API_BASE = "local://walkwith-v16";
+export const API_BASE = "local://walkwith-v4";
 
 export type PaymentMethod = "octopus" | "cash" | "card" | "voucher";
 
@@ -168,7 +168,7 @@ export function messageOf(
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
-// ---------------- Local in-memory store (seeded for v16) ----------------
+// ---------------- Local in-memory store (seeded for v4) ----------------
 
 const practitionersStore: Practitioner[] = [
   {
@@ -695,7 +695,7 @@ export const api = {
     return { paired: true };
   },
 
-  // ---------------- v16 Escort APIs ----------------
+  // ---------------- v4 Escort APIs ----------------
 
   async escorts(): Promise<Escort[]> {
     return escortsStore.map((e) => ({ ...e }));
@@ -741,7 +741,7 @@ export const api = {
     return { ...activeEscortBooking };
   },
 
-  // ---------------- v16 Family Tracking & Help Inbox ----------------
+  // ---------------- v4 Family Tracking & Help Inbox ----------------
 
   async trackTimeline(): Promise<TrackStep[]> {
     return trackTimelineStore.map((s) => ({ ...s }));
@@ -783,7 +783,7 @@ export const api = {
     return { id };
   },
 
-  // ---------------- v16 Notifications ----------------
+  // ---------------- v4 Notifications ----------------
 
   async notifications(): Promise<NotificationItem[]> {
     return notificationsStore.map((n) => ({ ...n }));
@@ -797,6 +797,6 @@ export const api = {
   },
 
   async health() {
-    return { service: "walkwith-v16-local", time: new Date().toISOString() };
+    return { service: "walkwith-v4-local", time: new Date().toISOString() };
   },
 };

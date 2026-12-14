@@ -48,9 +48,9 @@ test("booking flow has a fare review step before ride confirmation", () => {
   assert.ok(firstAction >= 0 && confirmAction >= 0 && firstAction < confirmAction);
 });
 
-test("local React Native design tokens match the v17 print system", () => {
+test("local React Native design tokens match the v4 print system", () => {
   for (const token of ["#16211D", "#EDEAE1", "#FAF8F2", "#A33427", "#DDE2D7"]) {
-    assert.ok(theme.toUpperCase().includes(token), `missing v17 token ${token}`);
+    assert.ok(theme.toUpperCase().includes(token), `missing v4 token ${token}`);
   }
   assert.match(theme, /buttonHeight:\s*96/);
   assert.match(theme, /slab:\s*8/);
