@@ -62,7 +62,7 @@
     .back-button, .sound-button, .header-utility { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 6px; border: 0; color: inherit; background: transparent; cursor: pointer; }
     .back-button { padding: 3px 4px; font-size: 15px; font-weight: 650; white-space: nowrap; }
     .back-button .ico { width: 18px; height: 18px; }
-    .sound-button { width: 42px; min-width: 42px; }
+    .sound-button { width: 46px; min-width: 46px; min-height: 46px; border-radius: 10px; }
     .sound-button .ico { width: 23px; height: 23px; }
     .header-badge { display: inline-flex; min-height: 27px; align-items: center; padding: 3px 10px; color: #fff; background: var(--green); font-size: 13px; font-weight: 700; }
     .header-badge.is-red { background: var(--red); }
@@ -283,6 +283,15 @@
     .code-box { width: 46px; height: 62px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 10px; background: var(--white); font-size: 28px; font-weight: 800; color: var(--ink); }
     .code-box.filled { border-color: var(--green); background: var(--green-wash); }
     @media (max-width: 360px) { .code-box { width: 40px; height: 56px; font-size: 24px; } }
+
+    .sound-button { position: relative; }
+    .sound-stop { display: none; width: 14px; height: 14px; background: #FFFFFF; border-radius: 3px; }
+    .sound-button.is-speaking { background: var(--red); border-radius: 10px; }
+    .sound-button.is-speaking .ico { display: none; }
+    .sound-button.is-speaking .sound-stop { display: block; }
+    .reading { background: #FBF1DA; box-shadow: 0 0 0 2px #E0C48A; border-radius: 6px; transition: background .15s; }
+    /* white text on the dark header must stay readable while highlighted */
+    .app-header .reading { background: transparent; box-shadow: none; border-radius: 0; text-decoration: underline; text-decoration-color: #E0C48A; text-decoration-thickness: 3px; text-underline-offset: 5px; }
     .map-layer { position: fixed; inset: 0; z-index: 24; display: grid; justify-items: center; background: var(--paper); }
     .map-layer[hidden] { display: none; }
     .map-overlay { display: flex; width: min(100%, 520px); height: 100dvh; flex-direction: column; background: var(--paper); }
@@ -9554,13 +9563,13 @@
     const btn = (label, action, ico = "", variant = "primary", size = "", extra = "") => `<button type="button" class="button ${variant} ${size}" data-action="${esc(action)}" ${extra}>${ico ? icon(ico, size === "large" ? 26 : 22, variant === "secondary" ? COLORS.ink : "#FFFFFF") : ""}<span>${esc(label)}</span></button>`;
     const tile = (ico, title, sub, action, tone = "") => `<button type="button" class="home-tile ${tone}" data-action="${esc(action)}"><span class="tile-icon">${icon(ico, 27, tone ? "#FFFFFF" : COLORS.red)}</span><span class="tile-copy"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span></button>`;
     const navCard = (ico, title, sub, action, red = false) => `<button type="button" class="nav-card" data-action="${esc(action)}"><span class="nav-icon ${red ? "red" : ""}">${icon(ico, 24, red ? COLORS.red : COLORS.green)}</span><span class="nav-copy"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span><span class="chevron">${icon("chevron",20,COLORS.muted)}</span></button>`;
-    const headerMarkup = (title, subtitle = "", { tone = "ink", badge = "", badgeTone = "green", back = ui.stack.length > 0, watermark = title.slice(0, 1), speak = false } = {}) => {
+    const headerMarkup = (title, subtitle = "", { tone = "ink", badge = "", badgeTone = "green", back = ui.stack.length > 0, watermark = title.slice(0, 1), speak = true } = {}) => {
       const titleClass = data.settings.bigText ? "app-title big" : "app-title";
       const subtitleClass = `app-subtitle${data.settings.bigText ? " big" : ""}`;
       const safeTitle = esc(title);
       header.className = `app-header${tone === "green" ? " is-green" : tone === "plum" ? " is-plum" : ""}`;
       header.dataset.watermark = esc(watermark || "同");
-      header.innerHTML = `${back || badge || speak ? `<div class="header-top"><div class="header-left">${back ? `<button type="button" class="back-button" data-action="back" aria-label="返回上一頁">${icon("chevron",17,"#FFFFFF")}<span>返回</span></button>` : ""}${badge ? `<span class="header-badge ${badgeTone === "red" ? "is-red" : ""}">${esc(badge)}</span>` : ""}</div>${speak ? `<button type="button" class="sound-button" data-action="read-title" aria-label="讀出標題">${icon("voice",22,"#FFFFFF")}</button>` : ""}</div>` : ""}<h1 class="${titleClass}">${safeTitle}</h1>${subtitle ? `<p class="${subtitleClass}">${esc(subtitle)}</p>` : ""}`;
+      header.innerHTML = `${back || badge || speak ? `<div class="header-top"><div class="header-left">${back ? `<button type="button" class="back-button" data-action="back" aria-label="返回上一頁">${icon("chevron",17,"#FFFFFF")}<span>返回</span></button>` : ""}${badge ? `<span class="header-badge ${badgeTone === "red" ? "is-red" : ""}">${esc(badge)}</span>` : ""}</div>${speak ? `<button type="button" class="sound-button" id="read-page" data-action="read-page" aria-pressed="false" aria-label="讀出整頁內容" title="讀出整頁內容">${icon("voice",22,"#FFFFFF")}<span class="sound-stop" aria-hidden="true"></span></button>` : ""}</div>` : ""}<h1 class="${titleClass}">${safeTitle}</h1>${subtitle ? `<p class="${subtitleClass}">${esc(subtitle)}</p>` : ""}`;
     };
     const section = (text, ico = "") => `<h2 class="section-heading">${ico ? icon(ico,21,COLORS.green) : ""}${esc(text)}</h2>`;
     const facts = (rows) => `<ul class="facts">${rows.map(([ico, text]) => `<li class="fact">${icon(ico,19,COLORS.muted)}<span>${esc(text)}</span></li>`).join("")}</ul>`;
@@ -9694,7 +9703,7 @@
     };
     const filterChip = (action, value, label, on) => `<button type="button" class="chip${on ? " selected" : ""}" data-action="${action}" data-value="${value}" aria-pressed="${on}">${on ? icon("check", 15, "#FFFFFF") : ""}<span>${esc(label)}</span></button>`;
     const screenDoctors = () => {
-      headerMarkup("今日有位", "按情況同路程排", { badge: "註冊中醫", watermark: "醫", speak: false });
+      headerMarkup("今日有位", "按情況同路程排", { badge: "註冊中醫", watermark: "醫" });
       const total = doctors.length;
       const shown = doctorMatches().length;
       const panel = ui.docPanel ? `<div class="filter-panel"><label class="field-label" for="doc-q">搜尋姓名、地址或註冊編號</label><input id="doc-q" class="text-control search-input" type="search" inputmode="search" autocomplete="off" value="${esc(ui.docQ || "")}" placeholder="例如：陳、旺角、004812"><span class="filter-label">性別</span><div class="filter-row">${filterChip("doc-gender", "all", "全部", ui.docG === "all")}${filterChip("doc-gender", "1", "女醫師", ui.docG === "1")}${filterChip("doc-gender", "2", "男醫師", ui.docG === "2")}${filterChip("doc-gender", "0", "未確定", ui.docG === "0")}</div><span class="filter-label">地區</span><div class="filter-row">${filterChip("doc-region", "all", "全港", ui.docR === "all")}${filterChip("doc-region", "1", "香港島", ui.docR === "1")}${filterChip("doc-region", "2", "九龍", ui.docR === "2")}${filterChip("doc-region", "3", "新界", ui.docR === "3")}</div><span class="filter-label">其他</span><div class="filter-row">${filterChip("doc-tier", "expired", ui.docExpired ? "已包括過期" : "只看現有註冊", ui.docExpired)}${filterChip("doc-near", "near", ui.docSort === "near" ? "已按距離排" : "用我位置排", ui.docSort === "near")}${filterChip("doc-reset", "reset", "清除篩選", false)}</div></div>` : "";
@@ -9722,17 +9731,17 @@
       return `${card(`<div class="detail-fee"><span class="detail-fee-label">診金</span><strong>以診所為準</strong><small>名冊不提供收費資料，預約前請向診所確認</small></div><div class="option-block"><span class="option-label">地址</span><p class="option-body">${esc(d.addr)}</p></div><div class="option-block"><span class="option-label">門口</span><p class="option-body">資料未提供・請致電診所</p></div><div class="option-line"><span>註冊狀況</span><strong>${expired ? "已屆滿" : "現有註冊"}・有效至 ${expLabel(d)}</strong></div>`)}<div class="map-card"><div class="map-viewport" data-lat="${d.lat}" data-lng="${d.lng}" data-zoom="16" data-label="${esc(d.name)}診所"></div><button type="button" class="map-expand" data-action="map-open" data-lat="${d.lat}" data-lng="${d.lng}" data-title="${esc(d.name)}診所" data-sub="${esc(d.addr)}">放大全屏 ↗</button></div><div class="rating-row"><span class="doctor-stars" aria-hidden="true"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></span><span class="rating-text">暫無長者評分</span></div>${section("註冊資料", "records")}${card(`<div class="option-line"><span>註冊編號</span><strong>${regNo(d)}</strong></div><div class="option-line"><span>地區</span><strong>${REGION_NAME[d.r] || "香港"}</strong></div><div class="option-line"><span>性別（按名字推測）</span><strong>${d.g ? GENDER_NAME[d.g] + "醫師" : "未確定"}</strong></div>`)}${btn("揀時間預約","booking","calendar","primary","large")}<button type="button" class="button secondary" data-action="toggle-fav" data-id="${d.id}">${icon(fav ? "heart" : "bookmark", 21, COLORS.ink)}<span>${fav ? "已收藏醫師" : "收藏醫師"}</span></button>`;
     };
     const screenAccess = () => {
-      const d=doctor(); headerMarkup("門口・無障礙資料", "先看清楚路線和設施。", { badge:"出行資訊", watermark:"路", speak:false });
+      const d=doctor(); headerMarkup("門口・無障礙資料", "先看清楚路線和設施。", { badge:"出行資訊", watermark:"路" });
       return `${card(`<h2 class="card-title">${esc(d.name)}</h2><p class="small-copy">${esc(d.addr)}</p>${facts([["accessibility","門口平坦無樓梯・有扶手"],["accessibility","診所內有升降機"],["car","復康車可到門口・可用斜板"],["person","可安排人手扶助"],["records","附近設有洗手間"]])}`)}<div class="notice">資料為示範，實際路況及診所設施請先向診所確認。</div>${btn("選日期時間","booking","calendar","primary","large")}`;
     };
     const screenBooking = () => {
-      const d=doctor(); headerMarkup("預約接載",`${d.name}・${d.addr}`,{ badge:"選時間", watermark:"車", speak:false });
+      const d=doctor(); headerMarkup("預約接載",`${d.name}・${d.addr}`,{ badge:"選時間", watermark:"車" });
       const day=ui.date||"今日"; const time=ui.time||"下午 2:30";
       return `${card(`<h2 class="card-title">復康車直達診所門口</h2><p class="small-copy">確認時間後，先查看車費明細。按下一步不會立即叫車。</p><div class="select-row"><label class="select-label" for="date-select">日期</label><select class="select-control" id="date-select"><option ${day==="今日"?"selected":""}>今日</option><option ${day==="聽日"?"selected":""}>聽日</option><option ${day==="後日"?"selected":""}>後日</option></select></div><div class="select-row"><label class="select-label" for="time-select">時間</label><select class="select-control" id="time-select"><option ${time==="上午 10:00"?"selected":""}>上午 10:00</option><option ${time==="下午 2:30"?"selected":""}>下午 2:30</option><option ${time==="下午 4:00"?"selected":""}>下午 4:00</option></select></div><div class="toggle-row"><span class="toggle-copy"><strong>需要輪椅斜板</strong><small>安排合適車輛，司機會協助上車</small></span><button type="button" class="switch" role="switch" aria-label="需要輪椅斜板" aria-checked="${ui.needRamp!==false}" data-action="toggle-ramp"></button></div>`)}${card(`<div class="money-row"><span class="label">診金參考</span><strong class="money">以診所為準</strong></div><div class="money-row"><span class="label">無障礙車（來回估算）</span><strong class="money">$70</strong></div><p class="small-copy">按「查看車費」會先顯示明細；確認後才算完成示範預約。</p>`)}<button type="button" class="button primary large" data-action="show-fare">${icon("coin",26,"#FFFFFF")}<span>查看車費・再確認</span></button><button class="button ghost" data-action="back">返回醫師詳情</button>`;
     };
     const screenFare = () => {
       const d=doctor(); const consult=200, meds=120, ride=70;
-      headerMarkup("確認前先睇車費",`${ui.date||"今日"} ${ui.time||"下午 2:30"}・${d.name}`,{ badge:"車費明細", watermark:"費", speak:false });
+      headerMarkup("確認前先睇車費",`${ui.date||"今日"} ${ui.time||"下午 2:30"}・${d.name}`,{ badge:"車費明細", watermark:"費" });
       return `${card(`<div class="money-row"><span class="label">診金估算</span><strong class="money">${money(consult)}</strong></div><div class="money-row"><span class="label">藥費估算</span><strong class="money">${money(meds)}</strong></div><div class="money-row"><span class="label">無障礙車來回</span><strong class="money">${money(ride)}</strong></div><div class="money-row total"><span class="label">合共參考</span><strong class="money-accent">${money(total(consult,meds,ride))}</strong></div><p class="small-copy">金額為示範估算，實際診金及藥費以診所為準。未確認前不會安排車輛。</p>`)}<div class="notice gold">你而家仲未叫車。確認後會顯示本機示範的司機和車牌資料。</div><button type="button" class="button primary large" data-action="confirm-ride">${icon("check",26,"#FFFFFF")}<span>好，幫我預約並安排車</span></button><button class="button secondary" data-action="back">返回修改時間</button>`;
     };
     const routeMap = () => {
@@ -9740,7 +9749,7 @@
       return `<div class="map-card"><div class="map-viewport" data-lat="${d.lat}" data-lng="${d.lng}" data-zoom="16" data-label="${esc(d.name)}診所"></div><button type="button" class="map-expand" data-action="map-open" data-lat="${d.lat}" data-lng="${d.lng}" data-title="${esc(d.name)}診所" data-sub="${esc(d.addr)}">放大全屏 ↗</button></div>`;
     };
     const screenTrip = () => {
-      const r=data.ride; headerMarkup(r?.status==="arrived"?"已安全到達":"車已安排",`${r?.date||"今日"} ${r?.time||"下午 2:30"}・${esc(bookedDoctor().name)}診所`,{ badge:"出行中", badgeTone:r?.status==="arrived"?"green":"red", watermark:"行", speak:false });
+      const r=data.ride; headerMarkup(r?.status==="arrived"?"已安全到達":"車已安排",`${r?.date||"今日"} ${r?.time||"下午 2:30"}・${esc(bookedDoctor().name)}診所`,{ badge:"出行中", badgeTone:r?.status==="arrived"?"green":"red", watermark:"行" });
       const steps=[ ["14:00","車輛已安排","示範預約已確認"],["14:12","司機已出發","車牌 WB 2486"],["14:24","到達診所","診所門口平坦・有人協助"] ];
       return `${routeMap()}${card(`<div class="timeline">${steps.map((s,i)=>`<div class="timeline-step ${r?.status==="arrived"||i<2?"done":i===2?"current":""}"><span class="timeline-marker">${i<(r?.status==="arrived"?3:2)?icon("check",14,"#FFFFFF"):""}</span><span class="timeline-copy"><strong>${s[0]}　${s[1]}</strong><small>${s[2]}</small></span></div>`).join("")}</div>`)}${r?.status==="arrived"?btn("查看診後費用","fee","coin","primary","large"):btn("示範：我已上車","arrived","check","primary","large")}${btn("打電話給陪診員","sim-call","phone","green")}<button class="button ghost" data-action="notify-family">通知家人行程</button>`;
     };
@@ -9782,7 +9791,7 @@
       return `${data.help.map((item,i)=>card(`<div class="eyebrow">${esc(item.time||"剛剛")}・${item.done?"已處理":"待接手"}</div><h2 class="card-title" style="margin-top:5px">${esc(item.step||"長者求助")}</h2><p class="body-copy">${esc(item.message||"容姨遇到問題，請打電話聯絡。")}</p>${item.done?`<div class="notice">已標記處理</div>`:btn("標記已處理","resolve-help","check","green","",`data-index="${i}"`)}`)).join("")}`;
     };
     const screenEscort = () => {
-      headerMarkup("陪診・出行安排", "有人陪你看診、取藥和安全返家。", { badge:"陪診服務", watermark:"陪", speak:false });
+      headerMarkup("陪診・出行安排", "有人陪你看診、取藥和安全返家。", { badge:"陪診服務", watermark:"陪" });
       return `${section("揀一種陪診服務","escort")}<div class="service-grid"><button class="service-choice" data-action="escort-list" data-type="上門接送・陪睇症"><span class="choice-icon">${icon("escort",26,COLORS.green)}</span><span><strong>上門接送・陪睇症</strong><small>接你出門・陪診・取藥</small></span>${icon("chevron",19,COLORS.muted)}</button><button class="service-choice" data-action="escort-list" data-type="診所會合・陪診"><span class="choice-icon">${icon("clinic",25,COLORS.green)}</span><span><strong>診所會合・陪診</strong><small>診所會面・陪診・協助返家</small></span>${icon("chevron",19,COLORS.muted)}</button></div><div class="notice">服務人員與車輛均為示範資料，未有實際派單。</div>`;
     };
     const screenEscortList = () => {
@@ -9966,6 +9975,8 @@
         case "onboard": markup=screenOnboard(); break;
         default: ui.screen="home"; markup=screenHome();
       }
+      if (ui.readScreen && ui.readScreen !== ui.screen && typeof reader !== "undefined" && reader.speaking) reader.stop(false);
+      ui.readScreen = ui.screen;
       document.body.classList.toggle("is-onboard", ui.screen === "onboard");
       content.innerHTML=markup;
       document.documentElement.classList.toggle("big-text", Boolean(data.settings.bigText));
@@ -10005,6 +10016,93 @@
       modalLayer.hidden=false; $("modal-sheet").querySelector("button")?.focus();
     };
     const closeModal=()=>{modalLayer.hidden=true;$("screen-content").focus({preventScroll:true});};
+
+    // ---------- whole-page read-aloud (tap to start, tap to stop) ----------
+    const READER_BLOCK = "h1,h2,h3,p,li,label,button,.card-title,.section-heading,.body-copy,.small-copy,.doctor-name,.doctor-meta,.doctor-fee,.doctor-addr,.option-label,.option-body,.nav-copy,.field-label,.chip,.rating-summary,.fact,.app-subtitle,.app-badge,.header-badge";
+    const reader = {
+      speaking: false, index: 0, blocks: [], current: null,
+      collect() {
+        const out = [];
+        const walk = (root) => {
+          if (!root) return;
+          const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          let node;
+          while ((node = tw.nextNode())) {
+            const text = (node.textContent || "").replace(/\s+/g, " ").trim();
+            if (!text) continue;
+            const parent = node.parentElement;
+            if (!parent) continue;
+            if (parent.closest('.ico, svg, [aria-hidden="true"], script, style, select, option')) continue;
+            const el = parent.closest(READER_BLOCK) || parent;
+            if (el.closest('[hidden]')) continue;
+            if (!el.getClientRects || el.getClientRects().length === 0) continue;
+            const last = out[out.length - 1];
+            if (last && last.el === el) { last.text = `${last.text} ${text}`.trim(); continue; }
+            if (last && last.text === text) continue;
+            out.push({ el, text });
+          }
+        };
+        walk(header); walk(content);
+        return out.filter((b) => b.text.length > 1);
+      },
+      voice() {
+        const synth = window.speechSynthesis;
+        if (!synth) return null;
+        const list = synth.getVoices() || [];
+        return list.find((v) => /zh[-_]HK/i.test(v.lang))
+          || list.find((v) => /zh[-_]TW/i.test(v.lang))
+          || list.find((v) => /^zh/i.test(v.lang))
+          || null;
+      },
+      markButton(on) {
+        const button = $("read-page");
+        if (!button) return;
+        button.classList.toggle("is-speaking", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+        button.setAttribute("aria-label", on ? "停止朗讀" : "讀出整頁內容");
+        button.title = on ? "停止朗讀" : "讀出整頁內容";
+      },
+      start() {
+        const synth = window.speechSynthesis;
+        if (!synth || !window.SpeechSynthesisUtterance) { showToast("此瀏覽器沒有內置語音朗讀；可以直接閱讀畫面文字。"); return; }
+        this.blocks = this.collect();
+        if (!this.blocks.length) { showToast("這一頁沒有可讀出的文字。"); return; }
+        this.speaking = true;
+        this.index = 0;
+        this.markButton(true);
+        showToast("開始讀出整頁內容，再撳一下喇叭就會停。");
+        this.next();
+      },
+      next() {
+        if (!this.speaking) return;
+        const block = this.blocks[this.index];
+        if (!block) { this.stop(false); return; }
+        const utterance = new SpeechSynthesisUtterance(block.text);
+        const voice = this.voice();
+        if (voice) { try { utterance.voice = voice; } catch {} }
+        utterance.lang = "zh-HK";
+        utterance.rate = 0.92;
+        utterance.pitch = 1;
+        utterance.onstart = () => block.el.classList.add("reading");
+        utterance.onend = () => { block.el.classList.remove("reading"); this.index += 1; this.next(); };
+        utterance.onerror = () => { block.el.classList.remove("reading"); this.index += 1; this.next(); };
+        this.current = utterance;
+        try { window.speechSynthesis.speak(utterance); }
+        catch { this.stop(false); showToast("這個瀏覽器暫時不能朗讀；可以直接閱讀畫面文字。"); }
+      },
+      stop(announce = true) {
+        this.speaking = false;
+        this.current = null;
+        try { window.speechSynthesis.cancel(); } catch {}
+        document.querySelectorAll(".reading").forEach((el) => el.classList.remove("reading"));
+        this.markButton(false);
+        if (announce) showToast("已停止朗讀。");
+      },
+      toggle() { this.speaking ? this.stop() : this.start(); }
+    };
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = () => reader.voice();
+    }
     const readText=(text)=>{
       if(!data.settings.sound){showToast("語音提示已關閉，可以到設定打開。");return;}
       const synth=window.speechSynthesis;
@@ -10138,7 +10236,7 @@
         case "mark-read": data.notifications.forEach(x=>x.unread=false); save(); renderScreen(); showToast("通知已標記為已讀。"); break;
         case "reset-data": openModal("清除此裝置的示範資料？","只會移除本示範網頁在這個瀏覽器的預約、通知及設定。此操作不會影響其他 App 資料。","confirm-reset","cross"); break;
         case "confirm-reset": try{localStorage.removeItem(STORE_KEY);}catch{} data=structuredClone(defaults); ui.stack=[]; closeModal(); go("home"); showToast("已清除 WalkWith 本機示範資料。"); break;
-        case "read-title": readText(`${header.querySelector("h1")?.textContent||"同行"}。${header.querySelector("p")?.textContent||""}`); break;
+        case "read-page": case "read-title": reader.toggle(); break;
         case "voice": startVoice(); break;
         case "stop-voice": try{ui.speech?.stop();}catch{} ui.speech=null; closeModal(); break;
         case "close-modal": closeModal(); break;
@@ -10182,7 +10280,7 @@
     document.addEventListener("keydown",(event)=>{if(event.key!=="Escape")return;if(!$("map-layer").hidden)closeMapOverlay();else if(!modalLayer.hidden)closeModal();else back();});
     window.addEventListener("storage",(event)=>{if(event.key===STORE_KEY){data=loadState();renderScreen();}});
     // QA hook: lets an automated pass render any screen and click every control
-    window.__walkwith = { go, ui, data, renderScreen, save, screens: ["home","doctors","symptom","detail","access","booking","fare","trip","fee","receipt","record","familyHome","familyTrack","familyBook","familyReport","familyHelp","escort","escortList","escortBook","escortLive","ai","call","my","settings","notifications","help","review"] };
+    window.__walkwith = { go, ui, data, renderScreen, save, reader, screens: ["home","doctors","symptom","detail","access","booking","fare","trip","fee","receipt","record","familyHome","familyTrack","familyBook","familyReport","familyHelp","escort","escortList","escortBook","escortLive","ai","call","my","settings","notifications","help","review"] };
     if(!data.onboarded){ ui.screen="onboard"; ui.onboard="splash"; }
     renderScreen();
   })();
