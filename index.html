@@ -53,6 +53,11 @@
   }
   .step strong{display:block;font-size:19px;line-height:1.4;margin-bottom:2px;color:var(--ink)}
   .step span{font-size:16px;color:var(--muted)}
+  /* the badge must stay white on ink: .step span would otherwise win on specificity */
+  .step .num{
+    color:#fff; background:var(--ink); position:relative; z-index:9;
+    font-size:17px; line-height:1; text-shadow:0 1px 0 rgba(0,0,0,.25);
+  }
 
   .dl-wrap{position:relative;margin:26px 0 10px}
   .dl-slab{position:absolute;inset:8px 0 0;background:var(--red-dark);border-radius:14px}
