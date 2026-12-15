@@ -9763,6 +9763,7 @@
       return `${card(`<div class="profile-row"><span class="avatar">容</span><span class="profile-copy"><strong>容姨・長者版</strong><small>${esc(data.appointment?.date || "今日")} ${esc(data.appointment?.time || "下午 2:30")}・${esc(bookedDoctor().name)}</small></span><span class="status-inline"><span class="status-dot"></span>預約中</span></div>`)}${navCard("pin","實時追蹤容姨","陪診進度・示範位置","family-track")}${navCard("calendar","一站式幫容姨預約","醫師、復康車、陪診員","family-book")}${navCard("records","診後費用及報告","診金、藥費、照顧摘要","family-report")}${navCard("support",data.help.length?"求助通知":"家人求助中心",data.help.length?`${data.help.length} 個本機示範求助` :"容姨需要幫忙時會在此顯示","family-help",true)}<button class="button secondary" data-action="switch-elder">${icon("person",20,COLORS.ink)}<span>返回長者版</span></button>`;
     };
     const screenFamilyTrack = () => {
+      const who = data.escort?.name || "李姑娘";
       headerMarkup("實時追蹤容姨", "由出門到返屋企的進度一目了然。", { tone:"green", badge:"家人版・實時", watermark:"蹤" });
       return `${card(`<div class="profile-row"><span class="avatar">${esc(who.slice(0,1))}</span><span class="profile-copy"><strong>陪診員：${esc(data.escort?.name || "李姑娘")}</strong><small>${esc(data.escort?.date || "今日")}・註冊保健員・懂廣東話</small></span><span class="status-inline"><span class="status-dot"></span>陪診中</span></div>`)}${routeMap()}${card(`<div class="timeline"><div class="timeline-step done"><span class="timeline-marker">${icon("check",14,"#FFFFFF")}</span><span class="timeline-copy"><strong>14:00　已從家中接上容姨</strong><small>同行行程開始</small></span></div><div class="timeline-step current"><span class="timeline-marker"></span><span class="timeline-copy"><strong>14:15　已到達診所</strong><small>陪診員正陪同候診</small></span></div><div class="timeline-step"><span class="timeline-marker"></span><span class="timeline-copy"><strong>診症後　協助取藥</strong><small>完成後安全送回家</small></span></div></div>`)}${btn("打電話給陪診員","sim-call","phone","green")}${btn("查看今日照顧摘要","family-report","records","secondary")}`;
     };
@@ -10026,14 +10027,14 @@
       const routes={home:"home",doctors:"doctors",ai:"ai",call:"call",me:"my",fHome:"familyHome",fTrack:"familyTrack",fHelp:"familyHelp",fBook:"familyBook",fReport:"familyReport"};
       ui.stack=[]; go(routes[tab]||"home");
     };
-    const getActionTarget=(action)=>({"home":"home","doctors":"doctors","family":"familyHome","family-track":"familyTrack","family-book":"familyBook","family-report":"familyReport","family-help":"familyHelp","record":"record","notifications":"notifications","settings":"settings","escort":"escort","escort-live":"escortLive","help":"help","ai":"ai","call":"call"}[action]);
+    const getActionTarget=(action)=>({"home":"home","doctors":"doctors","family":"familyHome","family-track":"familyTrack","family-book":"familyBook","family-report":"familyReport","family-help":"familyHelp","record":"record","notifications":"notifications","settings":"settings","escort":"escort","escort-live":"escortLive","help":"help","ai":"ai","call":"call","my":"my","faq":"help","review":"review","symptom":"symptom"}[action]);
     document.addEventListener("click", async (event)=>{
       const target=event.target.closest("[data-action]"); if(!target) return;
       const action=target.dataset.action;
       switch(action){
         case "back": back(); break;
         case "tab": setTab(target.dataset.tab); break;
-        case "home": case "doctors": case "family": case "family-track": case "family-book": case "family-report": case "family-help": case "record": case "notifications": case "settings": case "escort": case "escort-live": case "help": case "ai": case "call": { const next=getActionTarget(action); if(next) go(next); break; }
+        case "home": case "doctors": case "family": case "family-track": case "family-book": case "family-report": case "family-help": case "record": case "notifications": case "settings": case "escort": case "escort-live": case "help": case "ai": case "call": case "my": { const next=getActionTarget(action); if(next) go(next); break; }
         case "appointment": go("escortLive"); break;
         case "doctor": ui.doctorId=Number(target.dataset.id)||1; go("detail"); break;
         case "filter": ui.filter=target.dataset.filter||"全部"; renderScreen(); break;
@@ -10180,6 +10181,8 @@
     }, true);
     document.addEventListener("keydown",(event)=>{if(event.key!=="Escape")return;if(!$("map-layer").hidden)closeMapOverlay();else if(!modalLayer.hidden)closeModal();else back();});
     window.addEventListener("storage",(event)=>{if(event.key===STORE_KEY){data=loadState();renderScreen();}});
+    // QA hook: lets an automated pass render any screen and click every control
+    window.__walkwith = { go, ui, data, renderScreen, save, screens: ["home","doctors","symptom","detail","access","booking","fare","trip","fee","receipt","record","familyHome","familyTrack","familyBook","familyReport","familyHelp","escort","escortList","escortBook","escortLive","ai","call","my","settings","notifications","help","review"] };
     if(!data.onboarded){ ui.screen="onboard"; ui.onboard="splash"; }
     renderScreen();
   })();
