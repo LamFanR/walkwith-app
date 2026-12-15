@@ -74,3 +74,15 @@ npx expo start
 - **離線時**：圖磚載入失敗會自動退回示範路線圖，並標明「離線／未載入：示範路線圖」，其餘功能不受影響。
 - 圖磚屬第三方服務，需要網絡；授權標示「© Esri · HERE · Garmin · OSM」已固定顯示在地圖上。
 
+## 品牌
+
+定版標誌：朱紅方印內反白「同」字，配深綠襯線字標 WalkWith。所有 SVG 已轉 outline（無活字）。
+
+- `brand/WalkWith_Logo_Primary.svg` — 主標誌（2400×1200）
+- `brand/WalkWith_Logo_Reverse.svg` — 深底反白
+- `brand/WalkWith_Logo_Mono.svg` — 單色
+- `brand/WalkWith_Logo_Compact.svg` — 橫式短版（app header 用）
+- `brand/WalkWith_Logo_Icon.svg` — app icon／favicon（16px 仍辨識）
+
+App 內以 base64 內嵌 Icon 作 favicon（零外部請求）；手機下載頁 header 用反白版。
+

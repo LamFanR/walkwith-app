@@ -19,7 +19,10 @@ test("offline demo inline JavaScript parses and renders the start screen", () =>
 });
 
 test("offline demo has no network-loaded code, fonts, or images", () => {
-  assert.doesNotMatch(html, /<script[^>]+src\s*=|<link[^>]+href\s*=|<img[^>]+src\s*=\s*["']https?:/i);
+  // an inline favicon (data:) is allowed — anything fetched over the network is not
+  assert.doesNotMatch(html, /<script[^>]+src\s*=/i, "no external scripts");
+  assert.doesNotMatch(html, /<link[^>]+href\s*=\s*["'](?!data:)/i, "no external stylesheets or icons");
+  assert.doesNotMatch(html, /<img[^>]+src\s*=\s*["']https?:/i, "no remote images");
   assert.doesNotMatch(html, /\bfetch\s*\(|\bXMLHttpRequest\b|\bWebSocket\s*\(/);
 });
 
