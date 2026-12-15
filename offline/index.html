@@ -439,7 +439,7 @@
       catch { return "今日"; }
     };
     const defaults = {
-      settings: { bigText: false, sound: true, reminders: true, language: "廣東話" },
+      settings: { bigText: false, sound: true, sfx: true, reminders: true, language: "廣東話" },
       filters: { district: "九龍城", gender: "唔介意", accessibility: "全部" },
       appointment: null,
       ride: null,
@@ -476,6 +476,47 @@
     let storageAvailable = true;
     const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); storageAvailable = true; } catch { storageAvailable = false; } };
     let ui = { screen: "home", onboard: "splash", stack: [], modal: "", doctorId: 1, escortId: 1, symptom: "膝頭", spoken: false, toastTimer: 0, speech: null, filter: "全部", confirm: false, docQ: "", docG: "all", docR: "all", docLimit: 20, docExpired: false, docSort: "default", userPos: null, docPanel: false };
+
+    // ---------- button sounds (Web Audio, no files, works offline) ----------
+    const sfx = {
+      ctx: null,
+      lastAt: 0,
+      ensure() {
+        if (this.ctx) return this.ctx;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        try { this.ctx = new AC(); } catch { this.ctx = null; }
+        return this.ctx;
+      },
+      tone(freq, dur, type, peak, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        if (ctx.state === "suspended") { try { ctx.resume(); } catch {} }
+        const t0 = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(peak, t0 + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.03);
+      },
+      play(kind = "tap") {
+        if (!data.settings.sfx) return;
+        const now = performance.now();
+        if (now - this.lastAt < 45) return;
+        this.lastAt = now;
+        if (kind === "confirm") { this.tone(556, 0.08, "triangle", 0.05); this.tone(834, 0.13, "triangle", 0.045, 0.07); }
+        else if (kind === "back") { this.tone(392, 0.1, "triangle", 0.04); }
+        else if (kind === "warn") { this.tone(294, 0.1, "square", 0.03); this.tone(233, 0.16, "square", 0.028, 0.1); }
+        else { this.tone(622, 0.085, "triangle", 0.05); }
+      }
+    };
+    const SFX_CONFIRM = /save|confirm|finish|login|next|pay|book|check|rate|toggle|onboard-add-family/;
+    const SFX_QUIET = /speak|voice|read-aloud|listen/;
     const $ = (id) => document.getElementById(id);
     const header = $("screen-header");
     const content = $("screen-content");
@@ -9779,7 +9820,7 @@
     const screenSettings = () => {
       headerMarkup("字體與系統設定", "調整閱讀方式；變更只存在此裝置。", { badge:"設定", watermark:"設" });
       const toggle=(key,title,desc)=>`<div class="toggle-row"><span class="toggle-copy"><strong>${esc(title)}</strong><small>${esc(desc)}</small></span><button type="button" class="switch" role="switch" aria-checked="${data.settings[key]}" aria-label="${esc(title)}" data-action="setting-toggle" data-key="${key}"></button></div>`;
-      return `${card(`<h2 class="card-title">顯示與語音</h2>${toggle("bigText","超大字體","放大標題和內文，方便閱讀。")}${toggle("sound","廣東話語音提示","支援的瀏覽器會讀出標題和提示。")}${toggle("reminders","覆診提示","本機示範提醒，不會發送通知。")}`)}${card(`<h2 class="card-title">資料與私隱</h2><p class="body-copy">預約、選項和求助狀態只儲存在這個瀏覽器。此示範不連接真實醫療、付款或電話服務。</p><div class="screen-status">${storageAvailable?"此瀏覽器支援本機儲存。":"此模式暫不支援持久儲存；關閉頁面後資料可能清除。"}</div>`)}${btn("清除本機示範資料","reset-data","cross","danger-ghost")}<p class="small-copy">只會清除此示範網頁在本機存下的內容。</p>`;
+      return `${card(`<h2 class="card-title">顯示與語音</h2>${toggle("bigText","超大字體","放大標題和內文，方便閱讀。")}${toggle("sfx","按鍵音效","撳掣有輕微聲響，確認撳得到。")}${toggle("sound","廣東話語音提示","支援的瀏覽器會讀出標題和提示。")}${toggle("reminders","覆診提示","本機示範提醒，不會發送通知。")}`)}${card(`<h2 class="card-title">資料與私隱</h2><p class="body-copy">預約、選項和求助狀態只儲存在這個瀏覽器。此示範不連接真實醫療、付款或電話服務。</p><div class="screen-status">${storageAvailable?"此瀏覽器支援本機儲存。":"此模式暫不支援持久儲存；關閉頁面後資料可能清除。"}</div>`)}${btn("清除本機示範資料","reset-data","cross","danger-ghost")}<p class="small-copy">只會清除此示範網頁在本機存下的內容。</p>`;
     };
     const screenNotifications = () => {
       headerMarkup("最新消息", "陪診進度和覆診提示都在這裡。", { badge:"通知中心", watermark:"通" });
@@ -10127,6 +10168,16 @@
       if(event.target.id==="ob-district") data.district=event.target.value;
     });
     modalLayer.addEventListener("click",(event)=>{if(event.target===modalLayer)closeModal();});
+
+    document.addEventListener("pointerdown", (event) => {
+      const el = event.target.closest("button, [data-action], .chip, .tab, .nav-card, .option-block, input, select, textarea");
+      if (!el || el.disabled) return;
+      const action = el.dataset.action || "";
+      if (action === "back") sfx.play("back");
+      else if (SFX_QUIET.test(action)) return;
+      else if (SFX_CONFIRM.test(action)) sfx.play("confirm");
+      else sfx.play("tap");
+    }, true);
     document.addEventListener("keydown",(event)=>{if(event.key!=="Escape")return;if(!$("map-layer").hidden)closeMapOverlay();else if(!modalLayer.hidden)closeModal();else back();});
     window.addEventListener("storage",(event)=>{if(event.key===STORE_KEY){data=loadState();renderScreen();}});
     if(!data.onboarded){ ui.screen="onboard"; ui.onboard="splash"; }
