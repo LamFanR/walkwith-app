@@ -153,3 +153,25 @@ test("the map is real when online and falls back to a sketch offline", () => {
   assert.match(html, /enableMapDrag/, "the full-screen map must be draggable");
 });
 
+test("onboarding A1–A7 exists with the design copy and gates the first run", () => {
+  assert.match(html, /A1_Splash|screenSplash/, "splash screen");
+  assert.match(html, /呢個 App 幫你做四件事/, "A2 title");
+  assert.match(html, /由搵醫師到返屋企/, "A2 subtitle");
+  assert.match(html, /屋企人可以幫你撳/, "A3 title");
+  assert.match(html, /唔識撳，叫我/, "A3 subtitle");
+  assert.match(html, /要兩樣嘢/, "A4 title");
+  assert.match(html, /用語音講嘢/);
+  assert.match(html, /大字顯示/);
+  assert.match(html, /我哋唔會錄你講嘢/);
+  assert.match(html, /你嘅電話/, "A5 title");
+  assert.match(html, /本機號碼（已自動辨識）/);
+  assert.match(html, /係我電話，登入/);
+  assert.match(html, /自動核對驗證碼/, "A6 title");
+  assert.match(html, /系統已自動填入 6 位數驗證碼/);
+  assert.match(html, /你叫咩名/, "A7 title");
+  assert.match(html, /唔使打字，撳住講俾我幫你填/);
+  assert.match(html, /if\(!data\.onboarded\)\{ ui\.screen="onboard"/, "first run must start at onboarding");
+  assert.match(html, /data\.onboarded = true/, "finishing must persist the flag");
+  assert.match(html, /is-onboard/, "the tab bar must hide during onboarding");
+});
+
