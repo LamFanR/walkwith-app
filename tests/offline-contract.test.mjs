@@ -202,3 +202,14 @@ test("family tracking renders without a booking", () => {
   assert.match(html, /const screenFamilyTrack = \(\) => \{\s*const who =/, "screenFamilyTrack must define `who`");
 });
 
+test("every screen has a read-aloud toggle that reads the whole page", () => {
+  assert.match(html, /speak = true \} = \{\}/, "the speaker must be on by default in the header");
+  assert.match(html, /data-action="read-page"[^>]*aria-pressed="false"/, "the speaker must be a toggle button");
+  assert.match(html, /const reader = \{/, "a page reader object must exist");
+  assert.match(html, /collect\(\) \{/, "the reader must collect page text");
+  assert.match(html, /reader\.toggle\(\)/, "tapping the speaker toggles reading");
+  assert.match(html, /speechSynthesis\.cancel\(\)/, "a second tap must cancel speech");
+  assert.match(html, /if \(ui\.readScreen && ui\.readScreen !== ui\.screen/, "navigation must stop the reader");
+  assert.doesNotMatch(html, /speak:\s*false/, "no screen should opt out of the speaker");
+});
+
