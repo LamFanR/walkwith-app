@@ -175,3 +175,12 @@ test("onboarding A1–A7 exists with the design copy and gates the first run", (
   assert.match(html, /is-onboard/, "the tab bar must hide during onboarding");
 });
 
+test("button sounds are synthesised locally and can be switched off", () => {
+  assert.match(html, /new AC\(\)|webkitAudioContext/, "Web Audio must generate the sound locally");
+  assert.match(html, /if \(!data\.settings\.sfx\) return;/, "the sfx setting must gate playback");
+  assert.match(html, /addEventListener\("pointerdown"/, "taps must be detected on pointerdown");
+  assert.match(html, /SFX_CONFIRM/, "confirm actions should get a different tone");
+  assert.match(html, /toggle\("sfx","按鍵音效"/, "a settings row must exist");
+  assert.doesNotMatch(html, /<audio|new Audio\(|\.mp3|\.wav/i, "no audio files may be loaded");
+});
+
