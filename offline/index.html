@@ -249,6 +249,40 @@
     .map-attrib { position: absolute; right: 3px; bottom: 2px; padding: 1px 5px; color: #3C443C; background: rgba(250,248,242,.82); font-size: 10px; line-height: 1.5; }
     .map-expand { position: absolute; top: 10px; right: 10px; display: inline-flex; min-height: 38px; align-items: center; gap: 5px; border: 1px solid var(--line); border-bottom: 3px solid var(--sage-dark); padding: 7px 11px; color: var(--ink); background: rgba(250,248,242,.96); font-size: 13px; font-weight: 750; cursor: pointer; }
     .map-note { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; color: #6B4A08; background: rgba(251,241,218,.95); border: 1px solid #E0C48A; font-size: 11px; font-weight: 700; }
+
+    /* ---------- onboarding A1–A7 (from the final design) ---------- */
+    body.is-onboard .tabbar { display: none; }
+    body.is-onboard .page-content { padding-bottom: 24px; }
+    .page-content > .onboard-fill { flex: 1 1 auto; min-height: 8px; }
+    .onboard-row { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); background: var(--card); padding: 15px 16px; margin-bottom: 12px; box-shadow: 0 2px 0 var(--paper-deep); }
+    .onboard-row .ico { flex: none; }
+    .onboard-row strong { display: block; font-size: 19px; color: var(--ink); line-height: 1.35; }
+    .onboard-row span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+    .onboard-dots { display: flex; gap: 8px; justify-content: center; padding: 4px 0 14px; }
+    .onboard-dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--sage-dark); opacity: .45; }
+    .onboard-dots span.on { width: 12px; height: 12px; margin-top: -1.5px; background: var(--red); opacity: 1; }
+    .onboard-actions { display: grid; gap: 10px; margin-top: 6px; }
+    .onboard-link { width: 100%; border: 0; background: transparent; color: var(--green); font: inherit; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; padding: 12px 4px; cursor: pointer; }
+    .splash-screen { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow: hidden; background: var(--ink); color: #FAF8F2; text-align: center; padding: 24px; }
+    .splash-wm { position: absolute; left: 50%; top: -8%; transform: translateX(-50%); font-family: var(--serif); font-weight: 900; font-size: 430px; line-height: 1; color: rgba(255,255,255,.055); pointer-events: none; }
+    .splash-inner { position: relative; z-index: 1; }
+    .splash-seal { width: 96px; height: 96px; margin: 0 auto 20px; border-radius: 20px; background: var(--red); display: grid; place-items: center; font-family: var(--serif); font-weight: 900; font-size: 58px; color: #FAF8F2; box-shadow: 0 3px 0 var(--red-dark); }
+    .splash-brand { font-family: var(--serif); font-weight: 900; font-size: 44px; letter-spacing: 4px; }
+    .splash-brand2 { margin-top: 4px; font-size: 17px; letter-spacing: 4px; color: #CFD6CF; }
+    .splash-s { margin-top: 26px; font-size: 15px; color: #9AA79E; }
+    .perm-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--card); padding: 16px; margin-bottom: 12px; font: inherit; cursor: pointer; box-shadow: 0 2px 0 var(--paper-deep); }
+    .perm-card .perm-body { flex: 1 1 auto; }
+    .perm-card strong { display: block; font-size: 19px; color: var(--ink); }
+    .perm-card span { display: block; margin-top: 3px; font-size: 14px; color: var(--muted); }
+    .perm-switch { flex: none; width: 54px; height: 32px; border-radius: 999px; background: var(--sage); position: relative; }
+    .perm-switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--white); box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .16s; }
+    .perm-card.on .perm-switch { background: var(--green); }
+    .perm-card.on .perm-switch i { left: 25px; }
+    .phone-value { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 34px; font-weight: 800; letter-spacing: 3px; color: var(--ink); }
+    .code-row { display: flex; gap: 9px; justify-content: center; margin: 6px 0 14px; }
+    .code-box { width: 46px; height: 62px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 10px; background: var(--white); font-size: 28px; font-weight: 800; color: var(--ink); }
+    .code-box.filled { border-color: var(--green); background: var(--green-wash); }
+    @media (max-width: 360px) { .code-box { width: 40px; height: 56px; font-size: 24px; } }
     .map-layer { position: fixed; inset: 0; z-index: 24; display: grid; justify-items: center; background: var(--paper); }
     .map-layer[hidden] { display: none; }
     .map-overlay { display: flex; width: min(100%, 520px); height: 100dvh; flex-direction: column; background: var(--paper); }
@@ -417,7 +451,12 @@
       ],
       review: 0,
       favs: [],
-      name: "容姨"
+      name: "容姨",
+      age: 68,
+      district: "九龍城",
+      onboarded: false,
+      micOn: true,
+      phone: "9123 4567"
     };
     const loadState = () => {
       try {
@@ -436,7 +475,7 @@
     let data = loadState();
     let storageAvailable = true;
     const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); storageAvailable = true; } catch { storageAvailable = false; } };
-    let ui = { screen: "home", stack: [], modal: "", doctorId: 1, escortId: 1, symptom: "膝頭", spoken: false, toastTimer: 0, speech: null, filter: "全部", confirm: false, docQ: "", docG: "all", docR: "all", docLimit: 20, docExpired: false, docSort: "default", userPos: null, docPanel: false };
+    let ui = { screen: "home", onboard: "splash", stack: [], modal: "", doctorId: 1, escortId: 1, symptom: "膝頭", spoken: false, toastTimer: 0, speech: null, filter: "全部", confirm: false, docQ: "", docG: "all", docR: "all", docLimit: 20, docExpired: false, docSort: "default", userPos: null, docPanel: false };
     const $ = (id) => document.getElementById(id);
     const header = $("screen-header");
     const content = $("screen-content");
@@ -9735,7 +9774,7 @@
     const screenMy = () => {
       headerMarkup("我的", `${data.name}・長者出行示範`, { badge:"個人資料", watermark:"我" });
       const unread=data.notifications.filter(x=>x.unread).length;
-      return `${card(`<div class="profile-row"><span class="avatar">${esc(data.name.slice(0,1))}</span><span class="profile-copy"><strong>${esc(data.name)}</strong><small>長者版・離線示範資料</small></span></div>`)}${navCard("records","我的覆診紀錄","醫囑、車費與收據","record")}${navCard("notifications","通知中心",unread?`${unread} 條未讀示範通知`:"沒有未讀通知","notifications",true)}${navCard("escort","我的陪診預約","查看陪診與接送流程","escort-live")}${navCard("family","切換家人版","家人代約・實時追蹤・照顧報告","family")}${navCard("settings","字體與系統設定","大字、語音及本機資料","settings")}${btn("返回首頁","home","home","secondary")}`;
+      return `${card(`<div class="profile-row"><span class="avatar">${esc(data.name.slice(0,1))}</span><span class="profile-copy"><strong>${esc(data.name)}</strong><small>長者版・離線示範資料</small></span></div>`)}${navCard("records","我的覆診紀錄","醫囑、車費與收據","record")}${navCard("notifications","通知中心",unread?`${unread} 條未讀示範通知`:"沒有未讀通知","notifications",true)}${navCard("escort","我的陪診預約","查看陪診與接送流程","escort-live")}${navCard("family","切換家人版","家人代約・實時追蹤・照顧報告","family")}${navCard("settings","字體與系統設定","大字、語音及本機資料","settings")}${navCard("assistant","重看開場介紹","歡迎、權限、登入、個人資料（A1–A7）","replay-onboard")}${btn("返回首頁","home","home","secondary")}`;
     };
     const screenSettings = () => {
       headerMarkup("字體與系統設定", "調整閱讀方式；變更只存在此裝置。", { badge:"設定", watermark:"設" });
@@ -9759,6 +9798,98 @@
       const stars = [1,2,3,4,5].map(n => `<button type="button" class="rating-star${chosen >= n ? " active" : ""}" role="radio" aria-checked="${chosen === n}" aria-label="${n} 星" data-action="rate" data-rating="${n}">★</button>`).join("");
       return `${card(`<h2 class="card-title">李姑娘陪診服務</h2><p class="body-copy">今次的接送和陪診安排合適嗎？</p><div class="rating-scale" role="radiogroup" aria-label="評分星數">${stars}</div><p class="rating-summary" id="review-summary">${chosen ? `${chosen} 星・${words[chosen]}` : "未選擇星數，撳星星評分"}</p><label class="field-label" for="review-note">補充意見（選填）</label><textarea class="text-control" id="review-note" maxlength="200" placeholder="有甚麼想告訴我們？">${esc(data.reviewNote || "")}</textarea>`)}${btn("儲存本機評價","save-review","check","primary","large")}<button class="button secondary" data-action="home">返回首頁</button>`;
     };
+
+    // ---------- onboarding screens (design A1–A7) ----------
+    const onboardRow = (ico, label, note = "") => `<div class="onboard-row">${icon(ico, 26, COLORS.green)}<div><strong>${label}</strong>${note ? `<span>${note}</span>` : ""}</div></div>`;
+    const onboardDots = (index) => `<div class="onboard-dots" aria-hidden="true">${[0, 1, 2].map((i) => `<span class="${i === index ? "on" : ""}"></span>`).join("")}</div>`;
+    const screenSplash = () => `<div class="splash-screen"><span class="splash-wm" aria-hidden="true">藥</span><div class="splash-inner"><div class="splash-seal">同</div><div class="splash-brand">同行</div><div class="splash-brand2">WalkWith</div><p class="splash-s">正在開啟…</p></div></div>`;
+    const screenOnboardWelcome = () => {
+      headerMarkup("呢個 App 幫你做四件事", "由搵醫師到返屋企", { back: false, watermark: "伴" });
+      return `${onboardRow("search", "搵中醫")}${onboardRow("car", "叫車・約陪診")}${onboardRow("family", "屋企人幫手")}${onboardRow("chat", "唔識用，隨時求助")}
+        <div class="onboard-fill"></div>${onboardDots(0)}
+        <div class="onboard-actions">${btn("下一步", "onboard-next", "chevron", "primary", "large")}</div>`;
+    };
+    const screenOnboardFamily = () => {
+      headerMarkup("屋企人可以幫你撳", "唔識撳，叫我", { back: false, watermark: "家" });
+      return `${card(`<h2 class="card-title">加一個屋企人</h2><p class="body-copy">佢就可以幫你約、幫你俾錢。</p>`)}
+        <div class="onboard-fill"></div>${onboardDots(1)}
+        <div class="onboard-actions">
+          ${btn("加一個屋企人", "onboard-add-family", "family", "primary", "large")}
+          ${btn("下一步", "onboard-next", "chevron", "secondary", "large")}
+          <button type="button" class="onboard-link" data-action="onboard-next">跳過</button>
+        </div>`;
+    };
+    const screenOnboardPermission = () => {
+      const big = Boolean(data.settings.bigText);
+      headerMarkup("要兩樣嘢", big ? "已放大字體，睇得更清楚" : "兩樣都為你", { back: false, watermark: "准" });
+      return `<button type="button" class="perm-card${data.micOn ? " on" : ""}" data-action="onboard-toggle-mic" aria-pressed="${data.micOn}">
+          ${icon("mic", 26, COLORS.green)}<div class="perm-body"><strong>用語音講嘢</strong><span>（要麥克風）</span></div><span class="perm-switch"><i></i></span>
+        </button>
+        <button type="button" class="perm-card${big ? " on" : ""}" data-action="onboard-toggle-big" aria-pressed="${big}">
+          ${icon("body", 26, COLORS.green)}<div class="perm-body"><strong>大字顯示</strong><span>${big ? "（已開啟，撳還原）" : "（會放大字）"}</span></div><span class="perm-switch"><i></i></span>
+        </button>
+        ${card(`<p class="body-copy" style="margin:0">我哋唔會錄你講嘢。</p>`)}
+        <div class="onboard-fill"></div>${onboardDots(2)}
+        <div class="onboard-actions">${btn("兩樣都准", "onboard-next", "check", "primary", "large")}</div>`;
+    };
+    const screenOnboardLogin = () => {
+      headerMarkup("你嘅電話", "自動認到本機號碼，撳一下就登入", { back: false, watermark: "登" });
+      return `${card(`<p class="field-label">本機號碼（已自動辨識）</p><p class="phone-value">${esc(data.phone)}</p><p class="body-copy" style="margin:10px 0 0">唔會打電話騷擾你。</p>`)}
+        <div class="onboard-fill"></div>
+        <div class="onboard-actions">
+          ${btn("係我電話，登入", "onboard-login", "check", "primary", "large")}
+          ${btn("廣東話讀出呢個號碼俾我聽", "onboard-speak-phone", "voice", "secondary", "large")}
+          <button type="button" class="onboard-link" data-action="onboard-ask-family">唔識登入？搵屋企人幫我開通</button>
+        </div>`;
+    };
+    const screenOnboardCode = () => {
+      headerMarkup("自動核對驗證碼", "收到短訊自動填好，唔使自己抄", { back: false, watermark: "碼" });
+      const digits = "482031".split("");
+      return `<div class="code-row" role="group" aria-label="六位驗證碼">${digits.map((d) => `<span class="code-box filled">${d}</span>`).join("")}</div>
+        ${card(`<p class="body-copy" style="margin:0">系統已自動填入 6 位數驗證碼。</p>`)}
+        <div class="onboard-fill"></div>
+        <div class="onboard-actions">
+          ${btn("確認", "onboard-next", "check", "primary", "large")}
+          <button type="button" class="onboard-link" data-action="onboard-speak-code">收唔到？聽廣東話電話報碼</button>
+        </div>`;
+    };
+    const screenOnboardProfile = () => {
+      headerMarkup("你叫咩名", "可以開口講，或者由屋企人代填", { back: false, watermark: "名" });
+      return `${card(`<label class="field-label" for="ob-name">名</label><input class="text-control" id="ob-name" value="${esc(data.name)}" autocomplete="off">
+          <label class="field-label" for="ob-age">歲</label><input class="text-control" id="ob-age" inputmode="numeric" value="${esc(data.age)}">
+          <label class="field-label" for="ob-district">住邊</label><input class="text-control" id="ob-district" value="${esc(data.district)}">`)}
+        <div class="onboard-fill"></div>
+        <div class="onboard-actions">
+          ${btn("搞好", "onboard-finish", "check", "primary", "large")}
+          ${btn("唔使打字，撳住講俾我幫你填", "onboard-speak-profile", "mic", "secondary", "large")}
+        </div>`;
+    };
+    const screenOnboard = () => {
+      const step = ui.onboard || "splash";
+      if (step === "splash") return screenSplash();
+      if (step === "welcome") return screenOnboardWelcome();
+      if (step === "family") return screenOnboardFamily();
+      if (step === "permission") return screenOnboardPermission();
+      if (step === "login") return screenOnboardLogin();
+      if (step === "code") return screenOnboardCode();
+      return screenOnboardProfile();
+    };
+    const ONBOARD_ORDER = ["splash", "welcome", "family", "permission", "login", "code", "profile"];
+    const onboardGo = (step) => { ui.onboard = step; ui.screen = "onboard"; renderScreen(); content.scrollTop = 0; };
+    const onboardNext = () => {
+      const step = ui.onboard || "splash";
+      const i = ONBOARD_ORDER.indexOf(step);
+      onboardGo(ONBOARD_ORDER[Math.min(i + 1, ONBOARD_ORDER.length - 1)]);
+    };
+    const finishOnboard = () => {
+      const nameEl = $("ob-name"), ageEl = $("ob-age"), distEl = $("ob-district");
+      if (nameEl) data.name = nameEl.value.trim() || "容姨";
+      if (ageEl) data.age = Number(ageEl.value) || 68;
+      if (distEl) data.district = distEl.value.trim() || "九龍城";
+      data.onboarded = true; save();
+      ui.stack = []; ui.screen = "home"; renderScreen();
+    };
+    const startOnboard = () => { ui.stack = []; ui.onboard = "splash"; ui.screen = "onboard"; renderScreen(); };
     const renderScreen = () => {
       let markup="";
       switch(ui.screen){
@@ -9790,13 +9921,21 @@
         case "notifications": markup=screenNotifications(); break;
         case "help": markup=screenHelp(); break;
         case "review": markup=screenReview(); break;
+        case "onboard": markup=screenOnboard(); break;
         default: ui.screen="home"; markup=screenHome();
       }
+      document.body.classList.toggle("is-onboard", ui.screen === "onboard");
       content.innerHTML=markup;
       document.documentElement.classList.toggle("big-text", Boolean(data.settings.bigText));
       content.classList.toggle("has-tabs", true);
       renderTabs();
       if(ui.screen==="ai") renderChatLog();
+      if(ui.screen==="onboard" && (ui.onboard||"splash")==="splash"){
+        clearTimeout(ui.splashTimer);
+        ui.splashTimer = setTimeout(() => {
+          if(ui.screen==="onboard" && (ui.onboard||"splash")==="splash"){ ui.onboard="welcome"; renderScreen(); }
+        }, 1500);
+      }
       initMaps();
       if(ui.screen==="settings") {
         const s=content.querySelector(".screen-status"); if(s) s.textContent=storageAvailable?"此瀏覽器支援本機儲存。":"此模式暫不支援持久儲存；關閉頁面後資料可能清除。";
@@ -9914,6 +10053,17 @@
           if (summary) summary.textContent = data.review ? `${data.review} 星・${words[data.review]}` : "未選擇星數，撳星星評分";
           break;
         }
+        case "onboard-next": onboardNext(); break;
+        case "onboard-add-family": showToast("示範：會發一個邀請短訊俾屋企人"); setTimeout(()=>{ if(ui.screen==="onboard") onboardNext(); }, 900); break;
+        case "onboard-toggle-mic": data.micOn = !data.micOn; save(); renderScreen(); break;
+        case "onboard-toggle-big": data.settings.bigText = !data.settings.bigText; save(); renderScreen(); break;
+        case "onboard-login": onboardGo("code"); break;
+        case "onboard-finish": finishOnboard(); break;
+        case "onboard-speak-phone": showToast("示範：9123 4567，九一二三，四五六七"); break;
+        case "onboard-speak-code": showToast("示範：驗證碼 4 8 2 0 3 1"); break;
+        case "onboard-speak-profile": showToast("示範：容姨，六十八歲，住九龍城"); break;
+        case "onboard-ask-family": showToast("示範：會通知你嘅屋企人幫你開通"); break;
+        case "replay-onboard": startOnboard(); break;
         case "save-review": {
           if (!data.review) { showToast("先揀星數，再儲存評價。"); break; }
           data.reviewNote = ($("review-note")?.value || "").trim();
@@ -9972,10 +10122,14 @@
       if(event.target.id==="family-time") ui.time=event.target.value;
       if(event.target.id==="escort-date") ui.escortDate=event.target.value;
       if(event.target.id==="review-note") ui.reviewNote=event.target.value;
+      if(event.target.id==="ob-name") data.name=event.target.value;
+      if(event.target.id==="ob-age") data.age=event.target.value;
+      if(event.target.id==="ob-district") data.district=event.target.value;
     });
     modalLayer.addEventListener("click",(event)=>{if(event.target===modalLayer)closeModal();});
     document.addEventListener("keydown",(event)=>{if(event.key!=="Escape")return;if(!$("map-layer").hidden)closeMapOverlay();else if(!modalLayer.hidden)closeModal();else back();});
     window.addEventListener("storage",(event)=>{if(event.key===STORE_KEY){data=loadState();renderScreen();}});
+    if(!data.onboarded){ ui.screen="onboard"; ui.onboard="splash"; }
     renderScreen();
   })();
   </script>
