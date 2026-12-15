@@ -184,3 +184,21 @@ test("button sounds are synthesised locally and can be switched off", () => {
   assert.doesNotMatch(html, /<audio|new Audio\(|\.mp3|\.wav/i, "no audio files may be loaded");
 });
 
+test("every helper-rendered button routes to a real screen (no dead actions)", () => {
+  // actions passed to btn()/navCard() plus literal data-action values must all be reachable
+  const handler = html.slice(html.indexOf('document.addEventListener("click"'), html.indexOf('modalLayer.addEventListener("click"'));
+  const handled = new Set([...handler.matchAll(/case "([a-zA-Z0-9_-]+)"/g)].map((m) => m[1]));
+  const used = new Set([
+    ...[...html.matchAll(/btn\(\s*"[^"]*"\s*,\s*"([a-zA-Z0-9_-]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/navCard\(\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"[^"]*"\s*,\s*"([a-zA-Z0-9_-]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/data-action="([a-zA-Z0-9_-]+)"/g)].map((m) => m[1]),
+  ]);
+  const dead = [...used].filter((a) => !handled.has(a));
+  assert.deepEqual(dead, [], `dead button actions: ${dead.join(", ")}`);
+  assert.match(html, /"my":"my"/, "the 我的 action must map to a screen");
+});
+
+test("family tracking renders without a booking", () => {
+  assert.match(html, /const screenFamilyTrack = \(\) => \{\s*const who =/, "screenFamilyTrack must define `who`");
+});
+
